@@ -6,6 +6,9 @@ import type { TgUpdate } from "@/lib/bot/telegram";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+// Never reuse a cached response from Notion, Composio or Claude: in Next 14 a GET
+// handler caches fetch() for a year even with force-dynamic (stale data = duplicates).
+export const fetchCache = "force-no-store";
 export const maxDuration = 300;
 
 // update_ids already received by this instance. The Bot Log check in the

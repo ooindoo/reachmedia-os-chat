@@ -278,7 +278,11 @@ function errText(err: unknown): string {
  * the Bot Log. maxDrafts: Claude readings per check (tests can raise it).
  */
 export async function runEmailCheck(
-  opts: { dryRun?: boolean; now?: number; maxDrafts?: number; force?: boolean } = {}
+  opts: {
+    dryRun?: boolean; now?: number; maxDrafts?: number; force?: boolean;
+    /** Tests: look only at these threads. */
+    onlyThreads?: string[];
+  } = {}
 ): Promise<EmailCheckResult> {
   if (!EMAIL_CHECK_ENABLED && !opts.force) throw new Error("controllo mail disattivato");
   const dryRun = opts.dryRun === true;
@@ -322,7 +326,7 @@ export async function runEmailCheck(
       }
     }
 
-    for (const threadId of Array.from(threadIds)) {
+    for (const threadId of Array.from(threadIds).filter((id) => !opts.onlyThreads || opts.onlyThreads.includes(id))) {
       try {
         const thread = await getThread(mb, threadId);
         const msgs = thread.filter((m) => !m.labels.includes("DRAFT"));

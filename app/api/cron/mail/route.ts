@@ -7,6 +7,9 @@ import { rfc3339Rome, todayRome } from "@/lib/tz";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+// Never reuse a cached response from Notion, Composio or Claude: in Next 14 a GET
+// handler caches fetch() for a year even with force-dynamic (stale data = duplicates).
+export const fetchCache = "force-no-store";
 export const maxDuration = 300;
 
 /**
