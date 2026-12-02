@@ -94,6 +94,13 @@ export function mailboxForClient(nome: string): Mailbox {
  */
 export const SHARED_SENDERS: Record<string, string> = { "istudios.it": "iStudios" };
 
+/**
+ * Kill switch for the whole mail check (14:00 cron, mail section at 8:00 and
+ * 21:00, "controlla le mail"). Off since 2 Dec 2026: every run created a new
+ * draft and a new task for the same threads. Only scripts can force a run.
+ */
+export const EMAIL_CHECK_ENABLED = false;
+
 /** Composio Gmail toolkit version, pinned like the calendar one. */
 export const GMAIL_TOOLKIT_VERSION = "20261120_00";
 /** Only client mail of the last N days is looked at. */

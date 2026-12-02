@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cronAuthorized } from "@/lib/bot/cron";
+import { EMAIL_CHECK_ENABLED } from "@/lib/bot/config";
 import { emailProblems, emailSection, runEmailCheck } from "@/lib/bot/email-check";
 import { esc, sendMessage } from "@/lib/bot/telegram";
 import { rfc3339Rome, todayRome } from "@/lib/tz";
@@ -14,6 +15,7 @@ export const maxDuration = 300;
  */
 export async function GET(req: NextRequest) {
   if (!cronAuthorized(req)) return NextResponse.json({ ok: false }, { status: 401 });
+  if (!EMAIL_CHECK_ENABLED) return NextResponse.json({ ok: true, disattivato: true });
   const chatId = process.env.TELEGRAM_ALLOWED_CHAT_ID;
   if (!chatId) return NextResponse.json({ ok: false, error: "TELEGRAM_ALLOWED_CHAT_ID mancante" }, { status: 500 });
   try {

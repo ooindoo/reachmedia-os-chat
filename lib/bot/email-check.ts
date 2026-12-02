@@ -26,7 +26,7 @@
  */
 import Anthropic from "@anthropic-ai/sdk";
 import {
-  BOT_MODEL, EMAIL_LOOKBACK_DAYS, MAILBOXES, MAILBOX_KEYS, MAX_DRAFTS_PER_CHECK, MAX_EMAIL_LINES,
+  BOT_MODEL, EMAIL_CHECK_ENABLED, EMAIL_LOOKBACK_DAYS, MAILBOXES, MAILBOX_KEYS, MAX_DRAFTS_PER_CHECK, MAX_EMAIL_LINES,
   SHARED_SENDERS, mailboxForClient, type Mailbox,
 } from "./config";
 import {
@@ -278,8 +278,9 @@ function errText(err: unknown): string {
  * the Bot Log. maxDrafts: Claude readings per check (tests can raise it).
  */
 export async function runEmailCheck(
-  opts: { dryRun?: boolean; now?: number; maxDrafts?: number } = {}
+  opts: { dryRun?: boolean; now?: number; maxDrafts?: number; force?: boolean } = {}
 ): Promise<EmailCheckResult> {
+  if (!EMAIL_CHECK_ENABLED && !opts.force) throw new Error("controllo mail disattivato");
   const dryRun = opts.dryRun === true;
   const now = opts.now ?? Date.now();
   const maxDrafts = opts.maxDrafts ?? MAX_DRAFTS_PER_CHECK;
@@ -472,7 +473,7 @@ export function emailProblems(r: EmailCheckResult): string[] {
  * Never throws: a failed check becomes a warning line, the rest of the message goes out.
  */
 export async function mailLinesForBriefing(): Promise<string[]> {
-  if (!MAILBOX_KEYS.some(mailboxConfigured)) return [];
+  if (!EMAIL_CHECK_ENABLED || !MAILBOX_KEYS.some(mailboxConfigured)) return [];
   try {
     const r = await runEmailCheck();
     return [...emailSection(r.pending), ...emailProblems(r)];

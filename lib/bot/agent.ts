@@ -7,7 +7,7 @@
  */
 import Anthropic from "@anthropic-ai/sdk";
 import {
-  AREAS, AREA_KEYS, BOT_MODEL, CATEGORIE, TIPI_ATTIVITA,
+  AREAS, AREA_KEYS, BOT_MODEL, CATEGORIE, EMAIL_CHECK_ENABLED, TIPI_ATTIVITA,
   isArea, isCategoria, isTipoAttivita, type Area,
 } from "./config";
 import { createEvent, deleteEvent, patchEvent, searchEvents, nextTiming, type FoundEvent } from "./calendar";
@@ -408,6 +408,7 @@ async function runTool(name: string, input: Input, st: RunState): Promise<string
     }
 
     case "controlla_mail": {
+      if (!EMAIL_CHECK_ENABLED) return "Il controllo mail è temporaneamente disattivato. Dillo all'utente in una riga, senza altro.";
       if (!st.mail) st.mail = await runEmailCheck({ dryRun: st.dryRun });
       const m = st.mail;
       if (!m.caselle.length) return "Gmail non è collegato o il controllo non è riuscito: il sistema lo dice all'utente.";
