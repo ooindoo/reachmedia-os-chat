@@ -6,7 +6,7 @@
  *  - Task: writes ONLY Task, Cliente, Deadline, Stato ("Not started"), Tipo attività
  *    (Cliente and Tipo attività only when they apply), plus a link to the
  *    calendar event in the page body. Tasks for unanswered client mail write
- *    Task, Cliente, Deadline, Stato and "Link Gmail".
+ *    Task, Cliente, Deadline, Stato, "Link Gmail" and the reply draft in "Note".
  */
 import { Client } from "@notionhq/client";
 import { isoToRomeLocal, notionDatetime, todayRome } from "../tz";
@@ -201,6 +201,8 @@ export interface EmailTask {
   titolo: string;
   link: string;
   done: boolean;
+  /** The reply draft is in "Note". */
+  bozza: boolean;
   /** ISO time of the last edit (a client mail newer than this reopens a Done task). */
   modificata: string;
 }
@@ -214,6 +216,7 @@ function toEmailTask(page: any): EmailTask {
     titolo: (props.Task?.title ?? []).map((t: any) => t.plain_text).join("").trim() || "(senza titolo)",
     link: props["Link Gmail"]?.url ?? "",
     done: props.Stato?.status?.name === "Done",
+    bozza: (props.Note?.rich_text ?? []).length > 0,
     modificata: page.last_edited_time,
   };
 }
@@ -251,14 +254,22 @@ export async function findEmailTask(threadId: string): Promise<EmailTask | null>
   return res.results.length ? toEmailTask(res.results[0]) : null;
 }
 
-/** Task for an unanswered client mail: Task, Cliente (when known), Deadline (today), Stato, Link Gmail. */
-export async function createEmailTask(t: { titolo: string; clienteIds: string[]; link: string }): Promise<EmailTask> {
+/** Notion rich text, split in 2000-character pieces (the API limit per piece). */
+function longText(s: string) {
+  const out: { text: { content: string } }[] = [];
+  for (let i = 0; i < s.length && out.length < 100; i += 2000) out.push({ text: { content: s.slice(i, i + 2000) } });
+  return out;
+}
+
+/** Task for an unanswered client mail: Task, Cliente (when known), Deadline (today), Stato, Link Gmail, draft in Note. */
+export async function createEmailTask(t: { titolo: string; clienteIds: string[]; link: string; bozza: string }): Promise<EmailTask> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const properties: Record<string, any> = {
     Task: { title: [{ text: { content: t.titolo } }] },
     Deadline: { date: { start: todayRome() } },
     Stato: { status: { name: "Not started" } },
     "Link Gmail": { url: t.link },
+    Note: { rich_text: longText(t.bozza) },
   };
   // No client for a shared sender (e.g. iStudios) when the mail names none.
   if (t.clienteIds.length) properties.Cliente = { relation: t.clienteIds.map((id) => ({ id: toNotionId(id) })) };
@@ -269,14 +280,15 @@ export async function createEmailTask(t: { titolo: string; clienteIds: string[];
   return toEmailTask(page);
 }
 
-/** The client wrote again after the reply: same task back to "Not started", Deadline today. */
-export async function reopenEmailTask(pageId: string, titolo: string): Promise<void> {
+/** The client wrote again after the reply: same task back to "Not started", Deadline today, new draft. */
+export async function reopenEmailTask(pageId: string, titolo: string, bozza: string): Promise<void> {
   await notion().pages.update({
     page_id: pageId,
     properties: {
       Task: { title: [{ text: { content: titolo } }] },
       Deadline: { date: { start: todayRome() } },
       Stato: { status: { name: "Not started" } },
+      Note: { rich_text: longText(bozza) },
     },
   });
 }

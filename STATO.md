@@ -28,12 +28,14 @@ Bot Telegram **@reachmediaos_bot** dentro l'app Next.js 14 su Vercel (progetto `
 ### Mail dei clienti senza risposta (`f6aeee7`)
 - **Caselle:**
   - arditnwork@gmail.com per tutti i clienti;
-  - email.ma.agency@gmail.com solo per Luxyt, con le bozze solo lì.
+  - email.ma.agency@gmail.com solo per Luxyt.
 - **Quali mail:**
   - solo dai clienti attivi, riconosciuti dal campo "Email" della tabella Clienti;
   - solo degli ultimi 14 giorni;
-  - al massimo 10 bozze nuove per ogni controllo.
-- **Per ogni conversazione, una volta sola:** una bozza di risposta nella stessa conversazione e nella lingua della mail, con `[DA COMPLETARE: …]` dove mancano dati, più una task Notion con "Link Gmail" e Deadline oggi.
+  - al massimo 10 mail lette da Claude per ogni controllo.
+- **Per ogni conversazione, una volta sola:** una task Notion con "Link Gmail", Deadline oggi e la bozza di risposta nel campo "Note", nella lingua della mail, con `[DA COMPLETARE: …]` dove mancano dati.
+  - Niente bozze in Gmail (dal 22 dicembre): il CRM mostra la bozza con un pulsante che la copia e apre la mail, e tu la incolli nella risposta.
+  - Gmail si legge e basta: `lib/bot/gmail.ts` può chiamare solo 3 tool di lettura.
 - **Quando rispondi:** la task passa a Done al controllo successivo. Se il cliente riscrive, la stessa task si riapre.
 - **Scartate:** newsletter e notifiche automatiche, inviti a riunioni, ringraziamenti e chiusure che non chiedono niente, e mail in CC che non ti riguardano (decide Claude).
 - **@istudios.it:** la mail va al cliente nominato tra Seventy Venezia, Shirò Pagani Boutique e Squale SA. Se non ne è nominato nessuno, la task non ha cliente e ha "iStudios" nel titolo.
@@ -88,7 +90,7 @@ Bot Telegram **@reachmediaos_bot** dentro l'app Next.js 14 su Vercel (progetto `
 
 ## Aperto
 
-- **Primo controllo vero delle mail:** domani 25 novembre alle 8:00, che dovrebbe creare 10 bozze e 10 task, più l'undicesima alle 14:00. Va verificato che bozze, task e la sezione "📧 Da rispondere" escano come nella prova.
+- **Controllo mail riacceso (22 dicembre):** era spento dal 2 dicembre perché la cache di fetch() nei cron faceva ricreare bozze e task a ogni giro (corretto in `76a0ca1`). Va verificato al primo giro dopo il deploy che non nascano task doppie e che la bozza finisca in "Note".
 - **NOESI e Giuseppe Toniolo** non hanno il campo Email: le loro mail non vengono controllate finché non lo aggiungi.
 - **Mail in Ccn:** nel report vengono mostrate come "A". È solo un difetto di visualizzazione, non ancora corretto.
 - **Log di Vercel:** con il piano Hobby restano solo 1 ora. Un errore di notte si vede solo nel Bot Log o nel messaggio di avviso su Telegram.

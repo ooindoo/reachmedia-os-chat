@@ -14,8 +14,9 @@
  * A "no reply needed" decision is kept in the Bot Log (thread + message), so
  * the same mail is not sent to Claude again.
  *
- * For each mail that needs a reply, once: a reply draft in the thread (never
- * sent) and a Notion task with "Link Gmail", Deadline today. The task is the
+ * For each mail that needs a reply, once: a Notion task with "Link Gmail",
+ * Deadline today and the reply draft in "Note" (never sent, nothing is written
+ * to Gmail: the CRM shows the draft with a copy button). The task is the
  * memory: an existing task means the thread was already handled. When the
  * last message becomes mine, the task goes to Done at the next check; when
  * the client writes again after my reply, the same task reopens with a new draft.
@@ -30,7 +31,7 @@ import {
   SHARED_SENDERS, mailboxForClient, type Mailbox,
 } from "./config";
 import {
-  createReplyDraft, getThread, mailboxConfigured, parseThreadLink, searchThreadIds, threadLink, verifyMailbox,
+  getThread, mailboxConfigured, parseThreadLink, searchThreadIds, threadLink, verifyMailbox,
   type MailMessage,
 } from "./gmail";
 import {
@@ -54,7 +55,7 @@ export interface PendingMail {
   /** Last message of the client, ms since epoch. */
   ricevuta: number;
   link: string;
-  /** A draft is waiting in the thread. */
+  /** The reply draft is in the task ("Note"), ready to copy from the CRM. */
   bozza: boolean;
   /** Found (or reopened) in this check. */
   nuova: boolean;
@@ -176,7 +177,7 @@ SERVE UNA RISPOSTA? (serve_risposta)
 
 BOZZA
 - Nella stessa lingua dell'ultima mail del cliente.
-- Breve e naturale, tono cordiale e professionale, come scriverebbe Ardit. Saluto iniziale e una chiusura breve ("Un saluto," / "Best,") senza firma: la firma la aggiunge Gmail.
+- Breve e naturale, tono cordiale e professionale, come scriverebbe Ardit. Saluto iniziale e una chiusura breve ("Un saluto," / "Best,") senza firma: Ardit la incolla in una risposta Gmail, che aggiunge la firma.
 - Non inventare mai prezzi, date, scadenze, impegni, numeri o dati che non sono nella mail. Dove serve una decisione o un dato di Ardit scrivi [DA COMPLETARE: cosa serve], per esempio [DA COMPLETARE: data di consegna].
 - Rispondi solo a ciò che chiede l'ultima mail; usa i messaggi precedenti solo come contesto.
 
@@ -274,8 +275,8 @@ function errText(err: unknown): string {
 
 /**
  * Runs the check on both mailboxes. dryRun: Claude reads the mail and writes
- * the drafts (shown as anteprima), but nothing is written to Gmail, Notion or
- * the Bot Log. maxDrafts: Claude readings per check (tests can raise it).
+ * the drafts (shown as anteprima), but nothing is written to Notion or the
+ * Bot Log. Gmail is only read. maxDrafts: Claude readings per check (tests can raise it).
  */
 export async function runEmailCheck(
   opts: {
@@ -330,7 +331,6 @@ export async function runEmailCheck(
       try {
         const thread = await getThread(mb, threadId);
         const msgs = thread.filter((m) => !m.labels.includes("DRAFT"));
-        const hasDraft = thread.some((m) => m.labels.includes("DRAFT"));
         const last = msgs[msgs.length - 1];
         if (!last) continue;
         const openTask = tasksByThread.get(threadId) ?? null;
@@ -352,7 +352,7 @@ export async function runEmailCheck(
           result.pending.push({
             mailbox: mb, threadId, cliente, mittente: ref.from?.name || ref.from?.email || "",
             riassunto: summaryFromTitle(openTask.titolo, cliente), ricevuta: ref.time,
-            link: threadLink(mb, threadId), bozza: hasDraft, nuova: false, inCc: false,
+            link: threadLink(mb, threadId), bozza: openTask.bozza, nuova: false, inCc: false,
           });
           continue;
         }
@@ -411,23 +411,14 @@ export async function runEmailCheck(
           riassunto: d.riassunto, ricevuta: last.time, link: threadLink(mb, threadId), bozza: true, nuova: true, inCc,
         };
         if (dryRun) {
-          if (!hasDraft) item.anteprima = d.bozza;
+          item.anteprima = d.bozza;
           result.pending.push(item);
           continue;
         }
 
-        // Draft first: if it fails, no task, so the next check tries again.
-        if (!hasDraft) {
-          const to = last.replyTo?.email ?? last.from!.email;
-          const r = await createReplyDraft(mb, { threadId, to, body: d.bozza });
-          if (!r.inThread) {
-            item.bozza = false;
-            result.errori.push(`${ref.nome}: la bozza è finita fuori dalla conversazione, cercala tra le bozze di ${me}`);
-          }
-        }
         const titolo = taskTitle(ref.nome, d.riassunto);
-        if (existing) await reopenEmailTask(existing.id, titolo);
-        else await createEmailTask({ titolo, clienteIds: ref.clienti.map((c) => c.id), link: item.link });
+        if (existing) await reopenEmailTask(existing.id, titolo, d.bozza);
+        else await createEmailTask({ titolo, clienteIds: ref.clienti.map((c) => c.id), link: item.link, bozza: d.bozza });
         result.pending.push(item);
       } catch (err) {
         result.errori.push(`${me}, conversazione ${threadId}: ${errText(err)}`);
@@ -458,7 +449,7 @@ export function emailSection(items: PendingMail[], titolo = "📧 Da rispondere"
     const chi = m.mittente && m.mittente.toLowerCase() !== m.cliente.toLowerCase()
       ? `${esc(m.cliente)} (${esc(m.mittente)})`
       : esc(m.cliente);
-    lines.push(`• ${chi}: ${esc(m.riassunto)} · ${attesa(now - m.ricevuta)} · ${link(m.link, m.bozza ? "apri bozza" : "apri mail")}`);
+    lines.push(`• ${chi}: ${esc(m.riassunto)} · ${attesa(now - m.ricevuta)} · ${link(m.link, "apri mail")}${m.bozza ? " · bozza pronta nel CRM" : ""}`);
   }
   const altre = items.length - MAX_EMAIL_LINES;
   if (altre > 0) lines.push(`e altre ${altre}`);

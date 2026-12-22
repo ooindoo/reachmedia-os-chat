@@ -96,10 +96,12 @@ export const SHARED_SENDERS: Record<string, string> = { "istudios.it": "iStudios
 
 /**
  * Kill switch for the whole mail check (14:00 cron, mail section at 8:00 and
- * 21:00, "controlla le mail"). Off since 2 Dec 2026: every run created a new
- * draft and a new task for the same threads. Only scripts can force a run.
+ * 21:00, "controlla le mail"). It was off from 2 Dec 2026 because cached
+ * fetch() in the cron routes made every run create a new draft and task for
+ * the same threads (fixed in 76a0ca1). Back on since 22 Dec 2026 with the
+ * draft in the Notion task instead of Gmail.
  */
-export const EMAIL_CHECK_ENABLED = false;
+export const EMAIL_CHECK_ENABLED = true;
 
 /** Composio Gmail toolkit version, pinned like the calendar one. */
 export const GMAIL_TOOLKIT_VERSION = "20261120_00";

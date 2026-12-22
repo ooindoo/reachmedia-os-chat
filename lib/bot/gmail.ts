@@ -1,11 +1,12 @@
 /**
- * Gmail through Composio: two mailboxes, read and drafts only.
+ * Gmail through Composio: two mailboxes, read only.
  *
  * Safety:
- *  - only the 4 tools below can be called (no send, no delete, no labels)
+ *  - only the 3 read tools below can be called (no send, no drafts, no delete,
+ *    no labels); reply drafts live in the Notion task, shown by the CRM
  *  - each mailbox has its own connected account; before using it the code
- *    checks that the account really is that address, so a Luxyt draft can
- *    never end up on arditnwork or the other way round
+ *    checks that the account really is that address, so Luxyt mail is never
+ *    read through arditnwork or the other way round
  *  - the Composio-managed connection has full Gmail access (Google blocks a
  *    narrower custom app as unverified): this file is the only limit
  */
@@ -19,7 +20,6 @@ const ALLOWED_TOOLS = new Set([
   "GMAIL_GET_PROFILE",
   "GMAIL_FETCH_EMAILS",
   "GMAIL_FETCH_MESSAGE_BY_THREAD_ID",
-  "GMAIL_CREATE_EMAIL_DRAFT",
 ]);
 
 let client: Composio | null = null;
@@ -258,31 +258,7 @@ export async function listMessageHeaders(mb: Mailbox, query: string, max = 1000)
   return out;
 }
 
-// ── Drafts ────────────────────────────────────────────────────────────────────
-
-/**
- * Creates a reply draft inside the thread (empty subject keeps it there).
- * Composio silently makes a new thread when it can't use the given one:
- * the result says whether the draft really landed in the thread.
- */
-export async function createReplyDraft(
-  mb: Mailbox, d: { threadId: string; to: string; body: string }
-): Promise<{ draftId: string; inThread: boolean }> {
-  const res = await exec(mb, "GMAIL_CREATE_EMAIL_DRAFT", {
-    thread_id: d.threadId,
-    recipient_email: d.to,
-    body: d.body,
-    is_html: false,
-    timezone: "Europe/Rome",
-    include_signature: true,
-  });
-  const r = res.response_data ?? res.draft ?? res;
-  const draftId = String(r.id ?? r.draft_id ?? "");
-  const threadOf = String(r.message?.threadId ?? r.message?.thread_id ?? r.threadId ?? r.thread_id ?? "");
-  return { draftId, inThread: threadOf === d.threadId };
-}
-
-/** Opens the thread (with the draft at the bottom) in the right Gmail account. */
+/** Opens the thread in the right Gmail account. */
 export function threadLink(mb: Mailbox, threadId: string): string {
   return `https://mail.google.com/mail/u/${MAILBOXES[mb].email}/#all/${threadId}`;
 }
