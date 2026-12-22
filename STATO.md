@@ -48,6 +48,8 @@ Bot Telegram **@reachmediaos_bot** dentro l'app Next.js 14 su Vercel (progetto `
 - I campi dei moduli sono scelti nella pagina (`FORMS` in `public/crm.html`); tipi e voci dei menu arrivano da Notion (`/api/crm/schema`). Il server scrive solo su queste tre tabelle e solo campi modificabili anche in Notion (niente formule, rollup, date di creazione).
 - Eliminare sposta nel cestino di Notion (`/api/crm/delete`, con "Annulla" che la rimette a posto).
 - "Smista" della lista lunga e "Non so da dove iniziare" chiamano Claude con la chiave dell'app (`/api/crm/ai`).
+- "Rispondi" apre Gmail: il thread esatto se la task ha "Link Gmail", altrimenti una ricerca delle mail del cliente (campo "Email" della scheda cliente). Senza email apre il timer e chiede di aggiungerla. "Fai ora" apre il timer da 25 minuti.
+- Versione della pagina: `const BUILD` in `public/crm.html`. **Cambiala a ogni modifica del file**: le pagine aperte (anche l'icona sulla schermata Home) la confrontano con quella online e si ricaricano da sole. `/crm` e `/crm.html` vanno senza cache (`headers()` in `next.config.mjs`).
 
 ### Sicurezza e infrastruttura
 - **Chat web e sue API:** solo per l'account Google arditnwork@gmail.com.

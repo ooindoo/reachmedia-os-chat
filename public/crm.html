@@ -69,6 +69,9 @@ h1,h2,h3{margin:0;font-weight:600}
 .field::placeholder{color:var(--dim)}
 .field:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgb(232 255 71/.55)}
 textarea.field{min-height:140px;resize:vertical}
+/* dropdowns: own arrow, away from the right edge (the browser's one sits glued to it) */
+select.field{appearance:none;-webkit-appearance:none;padding-right:2.75rem;cursor:pointer;text-overflow:ellipsis;background-color:#fff;background-repeat:no-repeat;background-position:right 1rem center;background-size:12px 8px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23707070' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 
 /* header (site SiteHeader) */
 .navWrap{position:sticky;top:0;z-index:50;padding:12px 24px 0}
@@ -176,6 +179,7 @@ main.wrap{padding-top:22px;padding-bottom:120px}
 .tt{font-weight:500;line-height:1.35;overflow-wrap:anywhere}
 .meta{font:12px var(--m);color:var(--dim)}
 .meta .late{color:var(--warn)}
+a.mini{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
 .mini{flex:none;border:1px solid var(--line2);background:#fff;color:var(--muted);font:500 13px var(--f);padding:0 11px;height:34px;border-radius:8px}
 @media(max-width:600px){.mini.hs{display:none}.actions{display:grid;grid-template-columns:1fr 1fr}.actions .btn:first-child{grid-column:1/-1}.choices .btn{padding:0 10px;font-size:.875rem}}
 .empty{color:var(--dim);padding:14px 12px;margin:0;font-size:15px}
@@ -555,6 +559,19 @@ async function copyDraft(t, opening) {
   toast(ok ? `Risposta copiata.${opening ? ' Nella mail premi Rispondi e incolla.' : ''}${n ? ` Completa ${n === 1 ? 'la parte evidenziata' : `le ${n} parti evidenziate`}.` : ''}` : 'Non riesco a copiare da qui: seleziona il testo della bozza e copialo a mano.', null, null, ok ? 'copiata' : 'attenzione');
 }
 const cliNames = t => { const m = cliMap(); return t.cl.map(i => m[i]?.name).filter(Boolean).join(', '); };
+// Where "Rispondi" sends you: the exact Gmail thread the bot saved, otherwise a Gmail search for the
+// client's mails (from "Email" in the client card), in the mailbox another task of that client points to.
+function mailOf(t) {
+  const gm = safeUrl(t.gmail);
+  if (gm) return { url: gm, exact: true };
+  const m = cliMap();
+  const terms = t.cl.map(i => m[i]).filter(Boolean).flatMap(c => String(c.email || '').split(/[\s,;]+/))
+    .map(x => x.replace(/^@/, '').trim()).filter(x => /^([\w.+-]+@)?[\w-]+(\.[\w-]+)+$/.test(x));
+  if (!terms.length) return null;
+  const box = tasks().filter(x => x.gmail && x.cl.some(i => t.cl.includes(i)))
+    .map(x => (String(x.gmail).match(/\/mail\/u\/([\w.+-]+(?:@[\w.-]+)?)\//) || [])[1]).find(Boolean) || '0';
+  return { url: `https://mail.google.com/mail/u/${box}/#search/${encodeURIComponent('from:(' + terms.join(' OR ') + ')')}`, exact: false };
+}
 
 // ---------- daily progress & streak ----------
 const doneKey = () => 'rm-done-' + keyOf(today());
@@ -585,7 +602,7 @@ function rowHTML(t, opts = {}) {
     <div class="rt" data-a="edit" role="button" tabindex="0" aria-label="Modifica: ${esc(t.title)}"><span class="tt">${esc(t.title)}</span>
       <span class="meta">${who ? esc(who) + ' · ' : ''}<span class="${bucket(t) === 'over' ? 'late' : ''}">${esc(dueLabel(t))}</span>${urgent(t) ? ' · urgente' : ''}${waiting(t) ? ' · ti aspetta' : ''}</span></div>
     <button class="mini hs" type="button" data-a="tomorrow">Domani</button>
-    <button class="mini" type="button" data-a="focus">Fai ora</button>
+    ${waiting(t) && mailOf(t) ? `<a class="mini" href="${esc(mailOf(t).url)}" target="_blank" rel="noopener" data-a="reply">Rispondi ↗</a>` : '<button class="mini" type="button" data-a="focus">Fai ora</button>'}
   </li>`;
 }
 function whyLine(t) {
@@ -608,7 +625,7 @@ function renderFocus(list) {
     return;
   }
   const steps = ls.get('rm-steps-' + pid(t.id), null);
-  const gm = safeUrl(t.gmail), nu = safeUrl(t.id), draft = draftOf(t);
+  const mo = mailOf(t), gm = mo ? mo.url : '', nu = safeUrl(t.id), draft = draftOf(t), wt = waiting(t);
   el.dataset.id = t.id;
   setHTML(el, eyebrow + `
     <h1 class="h1">${esc(t.title)}</h1>
@@ -618,6 +635,7 @@ function renderFocus(list) {
     <div class="actions">
       ${draft && gm ? `<a class="btn btn-ink btn-lg" href="${esc(gm)}" target="_blank" rel="noopener" data-a="copyOpen">Copia e apri la mail <span class="arrow">→</span></a>`
         : draft ? `<button class="btn btn-ink btn-lg" type="button" data-a="copy">Copia la risposta</button>`
+        : gm && wt ? `<a class="btn btn-ink btn-lg" href="${esc(gm)}" target="_blank" rel="noopener" data-a="reply">Rispondi ora <span class="arrow">→</span></a>`
         : `<button class="btn btn-ink btn-lg" type="button" data-a="start">Inizia · 25 min <span class="arrow">→</span></button>`}
       <button class="btn btn-acc btn-lg" type="button" data-a="done">✓ Fatta</button>
       <button class="btn btn-ghost btn-lg" type="button" data-a="skip">Non ora</button>
@@ -628,8 +646,8 @@ function renderFocus(list) {
       <button class="lnk" type="button" data-a="edit">Modifica</button>
       ${sample && !steps && !draft ? '<button class="lnk" type="button" data-a="split">Non so da dove iniziare</button>' : ''}
       ${draft && gm ? '<button class="lnk" type="button" data-a="copy">Copia e basta</button>' : ''}
-      ${draft ? '<button class="lnk" type="button" data-a="start">Timer 25 min</button>' : ''}
-      ${gm && !draft ? `<a class="lnk" href="${esc(gm)}" target="_blank" rel="noopener">Apri la mail ↗</a>` : ''}
+      ${draft || (gm && wt) ? '<button class="lnk" type="button" data-a="start">Timer 25 min</button>' : ''}
+      ${gm && !draft && !wt ? `<a class="lnk" href="${esc(gm)}" target="_blank" rel="noopener">${mo.exact ? 'Apri la mail' : 'Mail del cliente'} ↗</a>` : ''}
       ${nu ? `<a class="lnk" href="${esc(nu)}" target="_blank" rel="noopener">Notion ↗</a>` : ''}
     </div>
     <div class="later" id="laterBox" hidden>
@@ -653,7 +671,7 @@ function renderDay(all) {
 function lostItems(allTasks) {
   const top = $('focus').dataset.id, T = allTasks.filter(inMode).filter(t => t.id !== top), items = [];
   const w = T.filter(t => waiting(t) && t.due && daysAgo(t.due) >= 2).sort((a, b) => a.due - b.due);
-  for (const t of w.slice(0, 2)) items.push({ kind: ['RISPOSTA', 'warm'], title: `${cliNames(t) || 'Un cliente'} aspetta da ${plural(daysAgo(t.due), 'giorno', 'giorni')}`, sub: t.title, btn: ['Rispondi ora', 'focus'], id: t.id });
+  for (const t of w.slice(0, 2)) items.push({ kind: ['RISPOSTA', 'warm'], title: `${cliNames(t) || 'Un cliente'} aspetta da ${plural(daysAgo(t.due), 'giorno', 'giorni')}`, sub: t.title, btn: ['Rispondi ora', 'reply'], href: mailOf(t)?.url, id: t.id });
   if (w.length > 2) items.push({ kind: ['RISPOSTE', 'warm'], title: `Altre ${w.length - 2} risposte in attesa`, sub: 'clienti che ti hanno scritto', btn: ['Vedi clienti', 'goCli'] });
   if (S.mode === 'work' && S.loaded.inv && S.loaded.clients) {
     const miss = missingInvoices();
@@ -673,7 +691,7 @@ function renderLost(all) {
   const html = items.length ? items.map((it, i) => `<li class="node ${i === 0 ? 'first' : ''}" style="--i:${i}" ${it.id ? `data-id="${esc(it.id)}"` : ''}>
       <span class="kind ${it.kind[1]}">${it.kind[0]}</span>
       <div class="nTitle">${esc(it.title)}</div>
-      <div class="nRow"><span class="mono" style="overflow-wrap:anywhere">${esc(it.sub)}</span><button class="btn btn-ghost btn-sm" type="button" data-a="${it.btn[1]}">${esc(it.btn[0])} <span class="arrow">→</span></button></div>
+      <div class="nRow"><span class="mono" style="overflow-wrap:anywhere">${esc(it.sub)}</span>${it.href ? `<a class="btn btn-ghost btn-sm" href="${esc(it.href)}" target="_blank" rel="noopener" data-a="${it.btn[1]}">${esc(it.btn[0])} <span class="arrow">↗</span></a>` : `<button class="btn btn-ghost btn-sm" type="button" data-a="${it.btn[1]}">${esc(it.btn[0])} <span class="arrow">→</span></button>`}</div>
     </li>`).join('') : '<li class="calm"><b>Non ti stai perdendo niente.</b>Nessun cliente che aspetta da giorni, niente indietro, fatture a posto.</li>';
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
 }
@@ -899,6 +917,17 @@ Rispondi solo con JSON: {"passi":["...","..."]}`, { modelTier: 'default' });
   render();
 }
 
+// "Rispondi": the link itself opens Gmail in a new tab; here the task goes on top and the draft is copied.
+function reply(t, a) {
+  const mo = mailOf(t);
+  S.pin = t.id; S.skip.delete(t.id);
+  if (!mo) { if ($('cliDlg').open) $('cliDlg').close(); openFocus(t.id); toast(`Non ho l'email di ${cliNames(t) || 'questo cliente'}. Aggiungila in Clienti → Modifica cliente e la prossima volta ti apro la mail.`, null, null, 'manca email'); return; }
+  if (a.tagName !== 'A') window.open(mo.url, '_blank', 'noopener');
+  if (draftOf(t)) copyDraft(t, true);
+  else toast(mo.exact ? 'Mail aperta in Gmail. Quando hai risposto, torna qui e premi ✓ Fatta.' : `Ti ho aperto le mail di ${cliNames(t) || 'questo cliente'} in Gmail. Quando hai risposto, torna qui e premi ✓ Fatta.`, null, null, 'gmail');
+  render();
+}
+
 // ---------- focus mode ----------
 const F = { id: null, end: 0, len: 25 * 60000, timer: null };
 function openFocus(id, minutes = 25) {
@@ -913,13 +942,13 @@ function renderFocusMode() {
   $('fWho').textContent = (cliNames(t) || 'concentrazione') + ' · telefono lontano';
   $('fTitle').textContent = t.title;
   const steps = ls.get('rm-steps-' + pid(t.id), null);
-  const fd = draftOf(t);
+  const fd = draftOf(t), fm = mailOf(t);
   $('fDraft').hidden = !fd; $('fDraft').innerHTML = fd ? draftHTML(fd) : '';
   $('fSteps').innerHTML = steps ? steps.map((s, i) => `<li><label class="${s.d ? 'done' : ''}"><input type="checkbox" data-step="${i}" data-fid="${esc(pid(t.id))}" ${s.d ? 'checked' : ''}><span>${esc(s.t)}</span></label></li>`).join('') : '';
   const over = F.end <= Date.now();
   $('fAct').innerHTML = over
     ? `<button class="btn btn-acc btn-lg" type="button" data-a="fDone">✓ Fatta</button><button class="btn btn-dark btn-lg" type="button" data-a="fMore">Altri 10 minuti</button><button class="btn btn-dark btn-lg" type="button" data-a="fExit">Pausa</button>`
-    : `<button class="btn btn-acc btn-lg" type="button" data-a="fDone">✓ Fatta</button>${fd ? '<button class="btn btn-dark btn-lg" type="button" data-a="fCopy">Copia la risposta</button>' : ''}${sample && !steps && !fd ? '<button class="btn btn-dark btn-lg" type="button" data-a="fSplit">Mi sono bloccato</button>' : ''}<button class="btn btn-dark btn-lg" type="button" data-a="fExit">Esci</button>`;
+    : `<button class="btn btn-acc btn-lg" type="button" data-a="fDone">✓ Fatta</button>${fd ? '<button class="btn btn-dark btn-lg" type="button" data-a="fCopy">Copia la risposta</button>' : ''}${fm ? `<a class="btn btn-dark btn-lg" href="${esc(fm.url)}" target="_blank" rel="noopener">${fm.exact ? 'Apri la mail' : 'Mail del cliente'} ↗</a>` : ''}${sample && !steps && !fd ? '<button class="btn btn-dark btn-lg" type="button" data-a="fSplit">Mi sono bloccato</button>' : ''}<button class="btn btn-dark btn-lg" type="button" data-a="fExit">Esci</button>`;
 }
 function tick() {
   const left = Math.max(0, F.end - Date.now());
@@ -1236,7 +1265,8 @@ document.addEventListener('click', e => {
     case 'later': $('laterBox').hidden = !$('laterBox').hidden; break;
     case 'skip': S.skip.add(id); render(); toast('Va in fondo alla fila. Ecco la prossima.', null, null, 'non ora'); break;
     case 'mode': S.mode = a.dataset.m; ls.set('rm-mode', S.mode); S.pin = null; render(); break;
-    case 'focus': S.pin = id; S.skip.delete(id); if ($('cliDlg').open) $('cliDlg').close(); if (location.hash !== '#adesso') location.hash = '#adesso'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
+    case 'focus': S.pin = id; S.skip.delete(id); if ($('cliDlg').open) $('cliDlg').close(); if (t) openFocus(id); break;
+    case 'reply': if (t) reply(t, a); break;
     case 'start': if (t) openFocus(t.id); break;
     case 'copy': if (t) copyDraft(t, false); break;
     case 'copyOpen': if (t) copyDraft(t, true); break;
@@ -1295,7 +1325,24 @@ loadAll();
 loadSchema();
 setInterval(() => { if (!document.hidden) loadAll(); }, 180000);
 let lastLoad = Date.now();
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastLoad > 30000) { lastLoad = Date.now(); loadAll(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastLoad > 30000) { lastLoad = Date.now(); loadAll(); checkBuild(); } });
+// The page tells itself apart by BUILD (change it on every edit of this file). An open tab or the
+// home-screen icon can keep an old copy for days: when a newer one is online, reload, unless a panel is open.
+const BUILD = '2026-12-22d';
+let lastBuildCheck = 0;
+async function checkBuild() {
+  if (Date.now() - lastBuildCheck < 60000) return; lastBuildCheck = Date.now();
+  try {
+    const r = await fetch('/crm.html', { cache: 'no-store', credentials: 'same-origin' }); if (!r.ok) return;
+    const live = ((await r.text()).match(/const BUILD = '([^']+)'/) || [])[1];
+    if (!live || live === BUILD) return;
+    let tried = ''; try { tried = sessionStorage.getItem('rm-reload') || ''; sessionStorage.setItem('rm-reload', live); } catch {}
+    if (tried === live || document.querySelector('dialog[open]') || !$('focusMode').hidden) toast('C\'è una versione nuova del CRM.', 'Ricarica', () => location.reload(), 'aggiornamento');
+    else location.reload();
+  } catch {}
+}
+setInterval(() => { if (!document.hidden) checkBuild(); }, 600000);
+checkBuild();
 addEventListener('online', loadAll);
 {
   const fs = ls.get('rm-focus', null);
