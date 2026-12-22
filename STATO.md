@@ -41,6 +41,12 @@ Bot Telegram **@reachmediaos_bot** dentro l'app Next.js 14 su Vercel (progetto `
 - **@istudios.it:** la mail va al cliente nominato tra Seventy Venezia, Shirò Pagani Boutique e Squale SA. Se non ne è nominato nessuno, la task non ha cliente e ha "iStudios" nel titolo.
 - **Su richiesta:** "controlla le mail" in chat.
 
+### CRM su chat.reachmedia.it/crm (22 dicembre)
+- Una pagina sola (`public/crm.html`), servita su `/crm`, con lo stesso login Google della chat.
+- Legge e scrive Task, Clienti e Fatture con il token Notion dell'app (`lib/crm.ts`, rotte `app/api/crm/*`), senza i limiti di lettura del connettore Notion di Claude.
+- Può cambiare solo i campi che usa: per le Task Task, Stato, Deadline, Priorità, Cliente e Note; per le Fatture quelli di una fattura nuova e lo Stato pagamento.
+- "Smista" della lista lunga e "Non so da dove iniziare" chiamano Claude con la chiave dell'app (`/api/crm/ai`).
+
 ### Sicurezza e infrastruttura
 - **Chat web e sue API:** solo per l'account Google arditnwork@gmail.com.
 - **Rotte del bot e dei cron:** rispondono 401 senza il segreto (secret token di Telegram, `CRON_SECRET`).
@@ -78,7 +84,7 @@ Bot Telegram **@reachmediaos_bot** dentro l'app Next.js 14 su Vercel (progetto `
 
 ### Gmail
 - **Divieti:** mai inviare, eliminare o archiviare. Solo lettura e bozze.
-- **Configurazione:** quella standard gestita da Composio, perché Google blocca quella personalizzata con permessi ridotti. Google dà accesso completo, quindi il limite è nel codice: `lib/bot/gmail.ts` può chiamare solo 4 tool, cioè profilo, ricerca, lettura della conversazione e creazione della bozza.
+- **Configurazione:** quella standard gestita da Composio, perché Google blocca quella personalizzata con permessi ridotti. Google dà accesso completo, quindi il limite è nel codice: `lib/bot/gmail.ts` può chiamare solo 3 tool, cioè profilo, ricerca e lettura della conversazione: niente bozze e niente invii.
 - **Controllo della casella:** prima di ogni controllo verifica che sia quella giusta.
 
 ### Generale
@@ -95,3 +101,4 @@ Bot Telegram **@reachmediaos_bot** dentro l'app Next.js 14 su Vercel (progetto `
 - **Mail in Ccn:** nel report vengono mostrate come "A". È solo un difetto di visualizzazione, non ancora corretto.
 - **Log di Vercel:** con il piano Hobby restano solo 1 ora. Un errore di notte si vede solo nel Bot Log o nel messaggio di avviso su Telegram.
 - **Accesso Gmail completo:** Composio tiene un accesso completo alle due caselle. Il limite è solo nel codice, quindi qualsiasi modifica a `lib/bot/gmail.ts` va guardata con attenzione.
+- **CRM su /crm (22 dicembre):** provato in locale con dati finti; va verificato al primo uso con i dati veri di Notion.

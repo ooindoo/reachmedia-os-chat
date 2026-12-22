@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReachMedia CRM</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CRM">
+<meta name="theme-color" content="#f4f3ee">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Tokens copied from reachmedia.it (app/globals.css): one light theme only. */
+:root{color-scheme:light;
+--bg:#f3f4ef;--tile:#fff;--surface2:#ebece7;--ink:#0b0c0e;--ink2:#1a1c20;--muted:#5d6168;--dim:#8b9097;
+--line:rgb(11 12 14/.08);--line2:rgb(11 12 14/.14);--acc:#e8ff47;--acc-h:#f1ff8a;--acc-d:#b9cc2e;--warn:#c2410c;
+--ease:cubic-bezier(.23,1,.32,1);
+--shadow:0 1px 2px rgb(11 12 14/.04),0 8px 24px -12px rgb(11 12 14/.12);
+--lift:0 1px 2px rgb(11 12 14/.05),0 16px 32px -16px rgb(11 12 14/.2);
+--f:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--m:"Geist Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--f);overflow-x:clip;-webkit-font-smoothing:antialiased;
+ background-image:radial-gradient(rgb(11 12 14/.07) 1px,transparent 1px);background-size:24px 24px;background-position:-12px -12px}
+::selection{background:var(--acc);color:var(--ink)}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+@media(max-width:600px){.wrap{padding:0 16px}}
+.mono{font-family:var(--m);font-size:12px;color:var(--dim)}
+.mark{background:linear-gradient(transparent 12%,var(--acc) 12%,var(--acc) 92%,transparent 92%);color:inherit;padding:0 .08em;margin:0 -.04em;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.dimt{color:var(--dim)}
+.label{display:inline-flex;align-items:center;gap:8px;font:13px var(--m);color:var(--muted);margin:0 0 12px}
+.label::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--acc);outline:1px solid rgb(11 12 14/.15);flex:none}
+h1,h2,h3{margin:0;font-weight:600}
+.h1{font-size:clamp(2.4rem,5.4vw,4.5rem);line-height:1.03;letter-spacing:-.045em;text-wrap:balance;overflow-wrap:anywhere}
+.h2{font-size:clamp(2rem,4vw,3rem);line-height:1.05;letter-spacing:-.04em}
+.h3{font-size:1.25rem;letter-spacing:-.02em;line-height:1.3}
+.lead{margin:18px 0 0;max-width:34rem;font-size:1.0625rem;line-height:1.65;color:var(--muted)}
+.tile{background:var(--tile);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.glass{background:rgb(250 250 248/.72);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid rgb(255 255 255/.75);
+ box-shadow:0 0 0 1px rgb(11 12 14/.07),inset 0 1px 0 rgb(255 255 255/.9),inset 0 -1px 0 rgb(11 12 14/.04),0 12px 32px -14px rgb(11 12 14/.28),0 2px 6px -2px rgb(11 12 14/.08)}
+@media(prefers-reduced-transparency:reduce){.glass{background:#fff;backdrop-filter:none}}
+
+/* buttons (site .btn) */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 22px;border-radius:12px;border:0;font-size:.9375rem;font-weight:600;letter-spacing:-.01em;white-space:nowrap;
+ transition:transform 160ms var(--ease),background-color 150ms ease,color 150ms ease,opacity 150ms ease}
+.btn:active,.mini:active,.chk:active,.cc:active,.allBtn:active{transform:scale(.97)}
+.mini,.chk,.allBtn{transition:transform 160ms var(--ease),background-color 150ms,border-color 150ms,color 150ms}
+.btn:disabled{opacity:.5;pointer-events:none}
+.btn-ink{background:var(--ink);color:#fff}
+.btn-acc{background:var(--acc);color:var(--ink);box-shadow:inset 0 0 0 1px rgb(11 12 14/.12)}
+.btn-ghost{border:1px solid var(--line2);color:var(--ink);background:rgb(255 255 255/.6)}
+.btn-sm{height:38px;padding:0 14px;font-size:.875rem;border-radius:10px}
+.btn-lg{height:56px;padding:0 26px;font-size:1rem}
+.arrow{transition:transform 200ms var(--ease)}
+@media(hover:hover) and (pointer:fine){.btn-ink:hover{background:var(--ink2)}.btn-acc:hover{background:var(--acc-h)}.btn-ghost:hover{background:#fff}.btn:hover .arrow{transform:translateX(3px)}}
+.lnk{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px;min-height:40px;font-size:.875rem;display:inline-flex;align-items:center}
+@media(hover:hover) and (pointer:fine){.lnk:hover{color:var(--ink);text-decoration-color:var(--ink)}.mini:hover{color:var(--ink);border-color:var(--ink)}.row:hover{background:#fafaf8}.chk:hover{background:var(--acc);border-color:var(--ink)}.x:hover{background:rgb(11 12 14/.05);color:var(--ink)}}
+.kind{display:inline-block;padding:2px 8px;border-radius:6px;background:rgb(11 12 14/.06);font:500 11px var(--m);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kind.acc{background:var(--acc);color:var(--ink)}
+.kind.warm{background:rgb(194 65 12/.1);color:var(--warn)}
+.field{display:block;width:100%;border-radius:12px;background:#fff;border:1px solid var(--line2);padding:.75rem .875rem;font-size:16px;line-height:1.5;outline:none;transition:border-color 150ms,box-shadow 150ms}
+.field::placeholder{color:var(--dim)}
+.field:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgb(232 255 71/.55)}
+textarea.field{min-height:140px;resize:vertical}
+
+/* header (site SiteHeader) */
+.navWrap{position:sticky;top:0;z-index:50;padding:12px 24px 0}
+@media(max-width:600px){.navWrap{padding:10px 10px 0}}
+.nav{max-width:1152px;margin:0 auto;border-radius:17px}
+.navBar{display:flex;align-items:center;gap:16px;padding:7px 7px 7px 18px}
+.logo{display:inline-flex;align-items:center;gap:8px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.logo .tld{color:var(--dim)}
+.logo .crm{font:500 11px var(--m);color:var(--muted);background:rgb(11 12 14/.06);padding:2px 7px;border-radius:6px;margin-left:2px}
+.navLinks{display:flex;gap:2px;margin-left:auto;font-size:.875rem}
+.navLinks a{display:flex;align-items:center;gap:6px;padding:0 12px;height:38px;border-radius:8px;color:var(--muted);transition:color 150ms,background-color 150ms}
+.navLinks a[aria-current=page]{color:var(--ink);background:rgb(11 12 14/.06)}
+@media(hover:hover){.navLinks a:hover{color:var(--ink);background:rgb(11 12 14/.05)}}
+.navLinks .n{font:500 11px var(--m);background:var(--acc);color:var(--ink);border-radius:999px;padding:1px 6px}
+.navLinks .n.warm{background:rgb(194 65 12/.12);color:var(--warn)}
+@media(max-width:600px){.logo .word{display:none}.navBar{gap:6px;padding-left:12px}.navLinks a{padding:0 9px}.capWide{display:none}}
+@media(min-width:601px){.capNarrow{display:none}}
+
+.status{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:12px var(--m);color:var(--dim);margin:0 0 20px}
+.status .dot{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+.status.ok .dot{background:#7fb51f}
+.status.bad{color:var(--warn)}.status.bad .dot{background:var(--warn)}
+main.wrap{padding-top:22px;padding-bottom:120px}
+
+/* quick capture */
+.quick{display:flex;gap:8px;align-items:center;padding:8px;border-radius:17px;margin-bottom:28px}
+.quick input{flex:1;border:0;background:transparent;font-size:16px;padding:0 10px;height:44px;outline:none}
+.quick input::placeholder{color:var(--dim)}
+.quick:focus-within{box-shadow:0 0 0 2px var(--ink),0 12px 32px -14px rgb(11 12 14/.28)}
+.quick .ic{width:44px;height:44px;border-radius:10px;border:0;background:rgb(11 12 14/.05);display:grid;place-items:center;flex:none}
+.quick .ic.on{background:var(--warn);color:#fff}
+.quick .ic svg{width:18px;height:18px}
+
+/* day progress */
+.day{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:center;padding:16px 20px;margin-bottom:clamp(28px,5vw,48px)}
+.day .bar{grid-column:1/-1;height:10px;border-radius:999px;background:var(--surface2);overflow:hidden}
+.day .fill{display:block;height:100%;width:0;background:var(--acc);box-shadow:inset 0 0 0 1px rgb(11 12 14/.12);border-radius:999px;transition:width .7s var(--ease)}
+.day b{font-weight:600;letter-spacing:-.02em;font-size:1.0625rem;margin-right:8px}
+@media(max-width:600px){.day .mono{display:block}}
+.streak{font:500 13px var(--m);color:var(--ink);background:var(--acc);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.streak.off{background:var(--surface2);color:var(--muted)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:start}
+@media(max-width:960px){.hero{grid-template-columns:minmax(0,1fr)}}
+.eyebrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font:13px var(--m);color:var(--muted);margin-bottom:20px}
+.seg{display:inline-flex;background:rgb(11 12 14/.06);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;font:12px var(--m);color:var(--muted);padding:0 10px;height:30px;border-radius:7px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+.why{margin:18px 0 0;font-size:1.0625rem;color:var(--muted);max-width:34rem}
+.why strong{color:var(--ink);font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
+.more{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:10px}
+.later{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.later .field{width:auto;height:38px;padding:0 10px}
+.steps{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:8px;max-width:34rem}
+.steps label{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer}
+.steps input{width:20px;height:20px;accent-color:#0b0c0e;margin-top:2px;flex:none}
+.steps .done span{text-decoration:line-through;color:var(--dim)}
+.pop{animation:pop .45s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* reply draft */
+.draft{margin-top:22px;max-width:36rem;border:1px solid var(--line2);border-radius:16px;background:#fff;box-shadow:var(--shadow);overflow:hidden}
+.draftHead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fafaf8}
+.draftHead .label{margin:0}
+.draftTxt{margin:0;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.6;max-height:300px;overflow:auto}
+.todo{background:var(--acc);border-radius:4px;padding:0 3px;box-shadow:inset 0 0 0 1px rgb(11 12 14/.15);font-weight:500}
+.fDraft{max-width:34rem;width:100%;margin-top:20px;text-align:left;white-space:pre-wrap;background:rgb(243 244 239/.06);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.6;max-height:200px;overflow:auto;color:#c9ccd1}
+.fDraft .todo{color:var(--ink)}
+
+/* canvas (site automation canvas) */
+.canvas{border:1px solid var(--line2);border-radius:20px;background:rgb(255 255 255/.7);backdrop-filter:blur(8px);box-shadow:0 1px 0 #fff inset,0 30px 60px -30px rgb(11 12 14/.25);overflow:hidden}
+.cHead,.cFoot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px}
+.cHead{border-bottom:1px solid var(--line)}
+.cFoot{border-top:1px solid var(--line);background:rgb(11 12 14/.02)}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:.8125rem;font-weight:500}
+.switch{position:relative;width:28px;height:16px;border-radius:999px;background:var(--acc);box-shadow:inset 0 0 0 1px rgb(11 12 14/.18)}
+.switch::after{content:"";position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.flow{position:relative;display:grid;gap:16px;padding:22px 20px 24px 52px;list-style:none;margin:0}
+.flow::before{content:"";position:absolute;top:40px;bottom:44px;left:31px;width:2px;background-image:linear-gradient(var(--line2) 50%,transparent 50%);background-size:2px 8px;animation:dash 1.2s linear infinite}
+@keyframes dash{to{background-position:0 8px}}
+.node{position:relative;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:var(--shadow);animation:enter .6s var(--ease) both;animation-delay:calc(var(--i)*90ms)}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}}
+.node::before{content:"";position:absolute;left:-27px;top:20px;width:10px;height:10px;border-radius:50%;border:2px solid var(--ink);background:var(--bg)}
+.node.first::before{background:var(--acc)}
+.nTitle{margin:6px 0 2px;font-weight:600;letter-spacing:-.015em;line-height:1.3;overflow-wrap:anywhere}
+.nRow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.calm{padding:26px 22px;color:var(--muted);margin:0}
+.calm b{display:block;color:var(--ink);font-size:1.25rem;letter-spacing:-.02em;margin-bottom:4px}
+
+/* all tasks */
+.allWrap{margin-top:clamp(56px,8vw,96px)}
+.allBtn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 22px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:var(--shadow);text-align:left}
+.allBtn h3{font-size:1.25rem;letter-spacing:-.02em}
+.allBtn .arrow{font:15px var(--m);color:var(--dim)}
+.allBtn[aria-expanded=true] .arrow{transform:rotate(90deg)}
+.grp{margin-top:12px;padding:6px 10px 10px}
+.grp h4{display:flex;align-items:center;gap:10px;margin:12px 12px 6px;font-size:1rem;font-weight:600;letter-spacing:-.02em}
+.rows{list-style:none;margin:0;padding:0}
+.row{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:12px;border-top:1px solid var(--line)}
+.chk{flex:none;width:26px;height:26px;border-radius:8px;border:1.5px solid var(--line2);background:#fff;position:relative}
+.chk::before{content:"";position:absolute;inset:-9px}
+.rt{flex:1;display:flex;flex-direction:column;gap:2px}
+.tt{font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.meta{font:12px var(--m);color:var(--dim)}
+.meta .late{color:var(--warn)}
+.mini{flex:none;border:1px solid var(--line2);background:#fff;color:var(--muted);font:500 13px var(--f);padding:0 11px;height:34px;border-radius:8px}
+@media(max-width:600px){.mini.hs{display:none}.actions{display:grid;grid-template-columns:1fr 1fr}.actions .btn:first-child{grid-column:1/-1}.choices .btn{padding:0 10px;font-size:.875rem}}
+.empty{color:var(--dim);padding:14px 12px;margin:0;font-size:15px}
+
+/* clienti */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.cc{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:2px;min-height:190px;transition:transform .2s var(--ease),box-shadow .2s}
+.cc:hover{transform:translateY(-3px);box-shadow:var(--lift)}
+.cc:focus-visible{outline:2px solid var(--ink)}
+.ccH{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.cc strong{font-size:3rem;line-height:1;letter-spacing:-.05em;font-weight:600;margin:16px 0 8px}
+.cc b{font-weight:600;font-size:1.0625rem;letter-spacing:-.02em}
+.sig{display:inline-flex;align-items:center;gap:6px;font:12px var(--m);color:var(--muted);margin-top:auto;padding-top:10px}
+.sig::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--acc);outline:1px solid rgb(11 12 14/.15)}
+.sig.hot{color:var(--warn)}.sig.hot::before{background:var(--warn);outline:0}
+details.closed{margin-top:28px}details.closed summary{cursor:pointer;font:13px var(--m);color:var(--muted);min-height:44px;display:flex;align-items:center}
+details.closed .grid{margin-top:10px;opacity:.65}
+
+/* soldi: dark case (site results) */
+.case{background:#0b0c0e;color:#f3f4ef;border-radius:24px;padding:clamp(22px,4vw,40px);box-shadow:var(--lift)}
+.caseTop{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.ol{display:inline-block;font:12px var(--m);color:var(--acc);border:1px solid rgb(232 255 71/.4);border-radius:999px;padding:3px 10px;margin-bottom:14px}
+.darkTitle{font-size:clamp(1.4rem,2.6vw,2rem);font-weight:600;letter-spacing:-.035em;line-height:1.15;max-width:18ch}
+.big{font-size:clamp(3.2rem,7vw,5.5rem);line-height:.95;letter-spacing:-.055em;font-weight:600;color:var(--acc);text-align:right}
+.monoDark{font:12px var(--m);color:#7d828a}
+.bars{display:grid;gap:10px;margin-top:28px}
+.br{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) minmax(0,76px);gap:12px;align-items:center;font-size:14px;color:#c9ccd1}
+.br .tr{height:8px;border-radius:4px;background:rgb(243 244 239/.08);overflow:hidden}
+.br .fl{display:block;height:100%;background:var(--acc);border-radius:4px}
+.br em{font:500 13px var(--m);font-style:normal;text-align:right}
+.caseF{display:flex;gap:clamp(20px,5vw,60px);flex-wrap:wrap;border-top:1px solid rgb(243 244 239/.12);margin-top:28px;padding-top:22px}
+.caseF strong{display:block;font-size:1.6rem;letter-spacing:-.035em;font-weight:600}
+.blk{margin-top:clamp(56px,8vw,96px)}
+.list{padding:6px 10px}
+.li{display:flex;gap:14px;align-items:center;padding:12px;flex-wrap:wrap}
+.li+.li{border-top:1px solid var(--line)}
+.key{flex:none;width:30px;height:30px;border-radius:8px;background:rgb(11 12 14/.06);font:12px var(--m);color:var(--muted);display:grid;place-items:center}
+.li .rt{flex:1 1 200px}
+.amt{font-weight:600;font-size:1.125rem;letter-spacing:-.02em}
+.st{font:12px var(--m);padding:3px 9px;border-radius:6px;background:rgb(11 12 14/.06);color:var(--muted)}
+.st.ok{background:var(--acc);color:var(--ink)}.st.bad{background:rgb(194 65 12/.1);color:var(--warn)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:18px 0 12px}
+.kpi{padding:20px 22px}
+.kpi strong{display:block;font-size:2.4rem;line-height:1;letter-spacing:-.05em;font-weight:600;margin-bottom:10px}
+.kpi b{font-weight:600}
+
+/* dialogs (site quiz card) */
+dialog{border:1px solid var(--line);border-radius:22px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:#fff;color:var(--ink);box-shadow:0 40px 80px -24px rgb(11 12 14/.4)}
+dialog::backdrop{background:rgb(11 12 14/.35);backdrop-filter:blur(4px)}
+.dlg{padding:clamp(20px,4vw,32px)}
+.dHead{display:flex;justify-content:space-between;align-items:center}
+.prog{display:flex;gap:6px;margin:12px 0 24px}
+.prog i{flex:1;height:4px;border-radius:2px;background:var(--surface2)}.prog i.on{background:var(--acc);box-shadow:inset 0 0 0 1px rgb(11 12 14/.12)}
+.x{border:0;background:none;width:44px;height:44px;border-radius:10px;color:var(--dim);font-size:22px}
+.act{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.msg{font-size:14px;color:var(--muted)}
+.caplist{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.caplist li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px;border-radius:14px;border:1px solid var(--line2)}
+.caplist .key{height:46px}
+.caplist .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,160px);gap:8px;grid-column:2/-1}
+@media(max-width:520px){.caplist .two{grid-template-columns:minmax(0,1fr)}}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:8px;margin:18px 0}
+.kv div{background:#f7f8f4;border-radius:12px;padding:10px 12px}
+.kv span{display:block;font:12px var(--m);color:var(--dim)}
+.kv b{font-weight:500;overflow-wrap:anywhere}
+.note{background:#f7f8f4;border-radius:12px;padding:12px 14px;white-space:pre-line;color:var(--muted);margin:0 0 18px}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,160px) auto;gap:8px}
+@media(max-width:560px){.addrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.addrow .btn{grid-column:1/-1}}
+/* sweep cards */
+.card{border:1px solid var(--line2);border-radius:18px;padding:22px;background:#fafaf8;min-height:170px;display:flex;flex-direction:column;gap:8px}
+.card .h3{font-size:1.5rem;letter-spacing:-.03em;overflow-wrap:anywhere}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.choices .btn{width:100%}
+
+/* focus mode */
+.focus{position:fixed;inset:0;z-index:80;background:#0b0c0e;color:#f3f4ef;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;text-align:center;
+ background-image:radial-gradient(rgb(243 244 239/.06) 1px,transparent 1px);background-size:24px 24px}
+.focus .mono{color:#7d828a}
+.fTime{font:500 clamp(5rem,20vw,11rem)/1 var(--m);letter-spacing:-.06em;color:var(--acc);margin:18px 0 8px;font-variant-numeric:tabular-nums}
+.fTitle{font-size:clamp(1.6rem,4vw,2.6rem);font-weight:600;letter-spacing:-.04em;line-height:1.1;max-width:22ch;overflow-wrap:anywhere}
+.fSteps{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:6px;text-align:left;max-width:30rem;width:100%}
+.fSteps label{display:flex;gap:10px;padding:8px 12px;border-radius:10px;background:rgb(243 244 239/.06);cursor:pointer}
+.fSteps input{accent-color:#e8ff47;width:18px;height:18px;margin-top:3px;flex:none}
+.fSteps .done span{text-decoration:line-through;opacity:.5}
+.fAct{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:32px}
+.btn-dark{border:1px solid rgb(243 244 239/.2);color:#f3f4ef;background:transparent}
+.btn-dark:hover{background:rgb(243 244 239/.08)}
+.fBar{position:absolute;left:0;top:0;height:4px;background:var(--acc);transition:width 1s linear}
+
+/* toast (site popup) */
+.toast{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:90;width:min(340px,calc(100vw - 40px));border-radius:18px;padding:16px 18px;
+ transform:translateY(calc(100% + 40px));visibility:hidden;transition:transform .3s var(--ease),visibility 0s .3s}
+.toast.on{transform:none;visibility:visible;transition:transform .3s var(--ease)}
+.toast .label{margin-bottom:6px}
+.toast p{margin:0;font-weight:600;line-height:1.35}
+.toast .btn{margin-top:12px;width:100%}
+/* confetti */
+.cf{position:fixed;z-index:95;width:8px;height:12px;border-radius:2px;pointer-events:none;animation:cf .9s var(--ease) forwards}
+@keyframes cf{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.cf{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="mark" viewBox="0 0 100 100"><path d="M28 6H66L94 34V72A22 22 0 0 1 72 94H28A22 22 0 0 1 6 72V28A22 22 0 0 1 28 6Z" fill="#E8FF47" stroke="rgb(11 12 14 / 0.3)" stroke-width="4" stroke-linejoin="round"/><path d="M66 6V26A8 8 0 0 0 74 34H94Z" fill="#B9CC2E"/></symbol>
+  <symbol id="mic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+</defs></svg>
+
+<header class="navWrap">
+  <nav class="glass nav" aria-label="Sezioni">
+    <div class="navBar">
+      <a class="logo" href="#adesso"><svg width="18" height="18"><use href="#mark"/></svg><span class="word">reachmedia<span class="tld">.it</span></span><span class="crm">crm</span></a>
+      <div class="navLinks" id="nav">
+        <a href="#adesso">Adesso</a>
+        <a href="#clienti">Clienti <span class="n" id="nCli" hidden></span></a>
+        <a href="#soldi">Soldi <span class="n warm" id="nSoldi" hidden></span></a>
+      </div>
+      <button class="btn btn-ink btn-sm" id="capBtn" type="button"><span class="capWide">Lista lunga</span><span class="capNarrow" aria-label="Lista lunga">+</span></button>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="status" id="status"><span class="dot"></span><span id="statusTxt">collego notion…</span></div>
+
+  <section id="v-adesso" class="view">
+    <form class="glass quick" id="quick" autocomplete="off">
+      <input id="qIn" aria-label="Nuova cosa da fare" placeholder="Scrivi una cosa e premi Invio">
+      <button class="ic" id="qMic" type="button" aria-label="Detta" hidden><svg><use href="#mic"/></svg></button>
+      <button class="btn btn-ink btn-sm" type="submit">Salva</button>
+    </form>
+
+    <div class="tile day" id="day" hidden></div>
+
+    <div class="hero">
+      <div id="focus" aria-live="polite">
+        <h1 class="h1">Una cosa alla <span class="mark">volta</span>. <span class="dimt">Il resto aspetta.</span></h1>
+        <p class="lead">Carico le tue attività da Notion…</p>
+      </div>
+      <aside class="canvas" aria-label="Cose che ti stai perdendo">
+        <div class="cHead"><span class="mono">flow / ti-stai-perdendo</span><span class="live">Live <i class="switch"></i></span></div>
+        <ol class="flow" id="lost"></ol>
+        <div class="cFoot"><span class="mono" id="lostFoot">controllo ogni 3 minuti</span><button class="btn btn-acc btn-sm" id="sweepBtn" type="button" hidden>Giro veloce <span class="arrow">→</span></button></div>
+      </aside>
+    </div>
+
+    <div class="allWrap">
+      <button class="allBtn" id="allBtn" type="button" aria-expanded="false" aria-controls="groups"><span><span class="label" style="margin:0 0 4px">Tutto il resto</span><h3 id="allTitle">Vedi tutte le attività</h3></span><span class="arrow">→</span></button>
+      <div id="groups" hidden></div>
+    </div>
+  </section>
+
+  <section id="v-clienti" class="view" hidden>
+    <p class="label">Clienti attivi</p>
+    <h1 class="h1" style="margin-bottom:14px">Chi ti <span class="mark">aspetta</span>. <span class="dimt">Prima loro.</span></h1>
+    <p class="lead" id="cliSub" style="margin-bottom:32px">Carico i clienti…</p>
+    <div class="grid" id="cliGrid"></div>
+    <details class="closed"><summary>clienti conclusi e in pausa ↓</summary><div class="grid" id="cliOld"></div></details>
+  </section>
+
+  <section id="v-soldi" class="view" hidden>
+    <p class="label">Soldi</p>
+    <h1 class="h1" style="margin-bottom:32px">Quanto entra. <span class="dimt">Quanto manca.</span></h1>
+    <div class="case">
+      <div class="caseTop">
+        <div><span class="ol">clienti attivi / mensile</span><h2 class="darkTitle">Entrate ricorrenti dai clienti attivi</h2></div>
+        <div style="margin-left:auto"><div class="big" id="mrr">–</div><p class="monoDark" style="text-align:right;margin:6px 0 0">lordo al mese · da notion</p></div>
+      </div>
+      <div class="bars" id="mrrBars"></div>
+      <div class="caseF" id="caseF"></div>
+    </div>
+    <section class="blk">
+      <p class="label" id="monthLabel">Fatture del mese</p>
+      <h2 class="h2" id="monthTitle">Hai fatturato il mese?</h2>
+      <p class="lead" style="margin-bottom:20px">Un clic segna in Notion la fattura del mese di ogni cliente fisso, così non te ne scordi.</p>
+      <div class="tile list" id="monthInv"></div>
+    </section>
+    <section class="blk">
+      <p class="label">Da incassare</p>
+      <h2 class="h2">Soldi che ti <span class="mark">devono</span>.</h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="tile list" id="toCollect"></div>
+    </section>
+  </section>
+</main>
+
+<div class="glass toast" id="toast" role="status"><p class="label" id="toastLbl">fatto</p><p id="toastTxt"></p><button type="button" class="btn btn-ink btn-sm" id="toastBtn" hidden></button></div>
+
+<div class="focus" id="focusMode" hidden role="dialog" aria-modal="true" aria-labelledby="fTitle">
+  <span class="fBar" id="fBar"></span>
+  <span class="mono" id="fWho">concentrazione</span>
+  <div class="fTime" id="fTime">25:00</div>
+  <h2 class="fTitle" id="fTitle"></h2>
+  <p class="fDraft" id="fDraft" hidden></p>
+  <ul class="fSteps" id="fSteps"></ul>
+  <div class="fAct" id="fAct"></div>
+</div>
+
+<dialog id="capDlg" aria-labelledby="capH">
+  <div class="dlg">
+    <div class="dHead"><span class="mono" id="capStep">passo 1 / 2</span><button type="button" class="x" id="capClose" aria-label="Chiudi">×</button></div>
+    <div class="prog"><i class="on"></i><i id="prog2"></i></div>
+    <h2 class="h2" id="capH" style="font-size:2rem">Svuota la testa.</h2>
+    <p class="lead" style="margin:10px 0 18px">Scrivi o detta tutto, anche in disordine. Lo divido io per cliente e data, tu controlli e salvi.</p>
+    <div style="position:relative">
+      <textarea class="field" id="dump" placeholder="es. mandare la bozza della newsletter giovedì, preview del flow entro venerdì urgente, chiamare il commercialista"></textarea>
+      <button type="button" class="btn btn-ghost btn-sm" id="mic" hidden style="position:absolute;right:10px;bottom:12px">Detta</button>
+    </div>
+    <div class="act"><button type="button" class="btn btn-ink" id="sortBtn">Smista <span class="arrow">→</span></button><span class="msg" id="capMsg"></span></div>
+    <ol class="caplist" id="capList"></ol>
+    <div class="act" id="capSaveRow" hidden><button type="button" class="btn btn-acc btn-lg" id="capSave">Salva in Notion</button></div>
+  </div>
+</dialog>
+
+<dialog id="sweepDlg" aria-labelledby="swH">
+  <div class="dlg">
+    <div class="dHead"><span class="mono" id="swStep">1 / 1</span><button type="button" class="x" id="swClose" aria-label="Chiudi">×</button></div>
+    <div class="prog" id="swProg"></div>
+    <h2 class="h2" id="swH" style="font-size:1.75rem;margin-bottom:14px">Giro veloce</h2>
+    <div id="swBody"></div>
+  </div>
+</dialog>
+
+<dialog id="cliDlg" aria-labelledby="cliH">
+  <div class="dlg">
+    <div class="dHead"><span class="mono">scheda cliente</span><button type="button" class="x" id="cliClose" aria-label="Chiudi">×</button></div>
+    <h2 class="h2" id="cliH" style="font-size:2rem;margin-top:6px">Cliente</h2>
+    <div class="kv" id="cliKv"></div>
+    <p class="note" id="cliNote" hidden></p>
+    <div class="addrow">
+      <input class="field" id="cadd" placeholder="Nuova cosa per questo cliente" autocomplete="off">
+      <input class="field" id="caddd" type="date" aria-label="Data">
+      <button type="button" class="btn btn-ink" id="caddBtn">Aggiungi</button>
+    </div>
+    <p class="label" style="margin-top:26px">Aperte</p>
+    <ul class="rows" id="cliTasks"></ul>
+    <p style="margin:16px 0 0"><a class="lnk" id="cliNotion" href="#" target="_blank" rel="noopener">Apri la scheda in Notion ↗</a></p>
+  </div>
+</dialog>
+
+<script>
+{
+const TASK_DS = 'collection://0539e885-5d4f-4e42-8cd2-21c9d91e3bb9';
+const INV_DS = 'collection://e77f5852-3535-4274-b1b2-da547b7b0885';
+const MESI = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
+const eur = n => '€' + Math.round(n || 0).toLocaleString('it-IT');
+const pid = u => (String(u || '').replace(/-/g, '').match(/[0-9a-f]{32}/) || [''])[0];
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+// ---------- dates ----------
+const pad = n => String(n).padStart(2, '0');
+const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const startOf = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addDays = (d, n) => { const x = startOf(d); x.setDate(x.getDate() + n); return x; };
+const today = () => startOf(new Date());
+function parseDue(s) {
+  if (!s) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+  const d = new Date(String(s).replace(' ', 'T')); return isNaN(d) ? null : d;
+}
+const fmtD = d => d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+const wd = d => d.toLocaleDateString('it-IT', { weekday: 'long' });
+const nextWork = (from, n = 1) => { let d = addDays(from, n); while (d.getDay() === 0 || d.getDay() === 6) d = addDays(d, 1); return d; };
+const nextMonday = () => { const t = today(); return addDays(t, ((8 - t.getDay()) % 7) || 7); };
+const daysAgo = d => Math.round((today() - startOf(d)) / 864e5);
+function quickDate(s) {
+  const l = s.toLowerCase(), t = today();
+  if (/\bdopodomani\b/.test(l)) return addDays(t, 2);
+  if (/\bdomani\b/.test(l)) return addDays(t, 1);
+  if (/\b(oggi|stasera|stamattina|adesso|subito)\b/.test(l)) return t;
+  if (/settimana prossima|prossima settimana/.test(l)) return nextMonday();
+  const D = ['domenica', 'luned', 'marted', 'mercoled', 'gioved', 'venerd', 'sabato'];
+  for (let i = 0; i < 7; i++) if (new RegExp('\\b' + D[i]).test(l)) { let n = (i - t.getDay() + 7) % 7 || 7; return addDays(t, n); }
+  return null;
+}
+
+// ---------- state ----------
+const S = {
+  raw: { tasks: [], clients: [], inv: [] }, loaded: {}, err: {}, at: {},
+  ov: ls.get('rm-ov', {}), mode: ls.get('rm-mode', 'work'), skip: new Set(), pin: null,
+  cli: null, tmp: [], tmpInv: [], showAll: false
+};
+const sample = { json: prompt => api('/api/crm/ai', { prompt }).then(j => j.data) };
+function setOv(id, patch) { S.ov[id] = { ...(S.ov[id] || {}), ...patch, until: Date.now() + 180000 }; ls.set('rm-ov', S.ov); }
+function clearOv(id) { delete S.ov[id]; ls.set('rm-ov', S.ov); }
+
+function clients() {
+  return S.raw.clients.map(r => ({
+    id: pid(r.url), url: r.url, name: r.Nome || '(senza nome)', stato: r.Stato || '', tipo: r.Tipo || '',
+    fatt: r.Fatturazione || '', imp: +r['Importo mensile'] || 0, note: r.Note || '', email: r.Email || '',
+    contratto: r.Contratto || '', fattA: r['Fattura a'] || ''
+  }));
+}
+const cliMap = () => Object.fromEntries(clients().map(c => [c.id, c]));
+const rel = v => { try { return (Array.isArray(v) ? v : JSON.parse(v || '[]')).map(pid).filter(Boolean); } catch { return []; } };
+function tasks() {
+  const now = Date.now();
+  return S.raw.tasks.map(r => {
+    let t = { id: r.url, title: r.Task || '(senza titolo)', cl: rel(r.Cliente), stato: r.Stato || 'Not started', prio: r['Priorità'] || '',
+      dueRaw: r['date:Deadline:start'] || null, isDT: r['date:Deadline:is_datetime'] == 1, gmail: r['Link Gmail'] || '', note: r.Note || '', block: r['Bloccato da'] || '' };
+    const o = S.ov[t.id];
+    if (o && o.until > now) t = { ...t, ...o };
+    t.due = parseDue(t.dueRaw);
+    return t;
+  }).concat(S.tmp.map(t => ({ ...t, due: parseDue(t.dueRaw) }))).filter(t => t.stato !== 'Done');
+}
+const waiting = t => /^rispondere a/i.test(t.title);
+const urgent = t => /urgente/i.test(t.prio);
+function bucket(t) {
+  if (!t.due) return 'none';
+  const d = startOf(t.due), td = today();
+  if (d < td) return 'over';
+  if (+d === +td) return 'today';
+  if (d <= addDays(td, 7)) return 'week';
+  return 'later';
+}
+const BO = { over: 0, today: 1, week: 2, none: 3, later: 4 };
+const rank = t => [S.pin === t.id ? -1 : 0, S.skip.has(t.id) ? 1 : 0, BO[bucket(t)], urgent(t) ? 0 : 1, waiting(t) ? 0 : 1, t.due ? +t.due : 9e15];
+const cmp = (a, b) => { const x = rank(a), y = rank(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
+const inMode = t => S.mode === 'work' ? t.cl.length > 0 : t.cl.length === 0;
+function dueLabel(t) {
+  if (!t.due) return 'senza data';
+  const b = bucket(t), time = t.isDT ? ' alle ' + t.due.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : '';
+  if (b === 'over') return 'dal ' + fmtD(t.due);
+  if (b === 'today') return 'oggi' + time;
+  if (+startOf(t.due) === +addDays(today(), 1)) return 'domani' + time;
+  if (b === 'week') return wd(t.due) + time;
+  return fmtD(t.due);
+}
+// Reply draft written by the Telegram bot into "Note" of a "Rispondere a …" task.
+const draftOf = t => waiting(t) && t.note && t.note.trim() ? t.note.trim() : '';
+const draftHTML = d => esc(d).replace(/\[DA COMPLETARE:[^\]]*\]/g, m => `<mark class="todo">${m}</mark>`);
+const todoCount = d => (d.match(/\[DA COMPLETARE:/g) || []).length;
+async function copyText(txt) {
+  try { await navigator.clipboard.writeText(txt); return true; } catch {}
+  const ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+  document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} ta.remove(); return ok;
+}
+async function copyDraft(t, opening) {
+  const d = draftOf(t); if (!d) return;
+  const ok = await copyText(d), n = todoCount(d);
+  toast(ok ? `Risposta copiata.${opening ? ' Nella mail premi Rispondi e incolla.' : ''}${n ? ` Completa ${n === 1 ? 'la parte evidenziata' : `le ${n} parti evidenziate`}.` : ''}` : 'Non riesco a copiare da qui: seleziona il testo della bozza e copialo a mano.', null, null, ok ? 'copiata' : 'attenzione');
+}
+const cliNames = t => { const m = cliMap(); return t.cl.map(i => m[i]?.name).filter(Boolean).join(', '); };
+
+// ---------- daily progress & streak ----------
+const doneKey = () => 'rm-done-' + keyOf(today());
+const doneToday = () => ls.get(doneKey(), 0);
+function bumpDone(n) {
+  ls.set(doneKey(), Math.max(0, doneToday() + n));
+  const days = new Set(ls.get('rm-days', []));
+  if (doneToday() > 0) days.add(keyOf(today())); else days.delete(keyOf(today()));
+  ls.set('rm-days', [...days].slice(-120));
+}
+function streak() {
+  const days = new Set(ls.get('rm-days', []));
+  let d = today(), n = 0;
+  if (!days.has(keyOf(d))) d = addDays(d, -1);
+  for (let i = 0; i < 120; i++, d = addDays(d, -1)) {
+    if (days.has(keyOf(d))) n++;
+    else if (d.getDay() === 0 || d.getDay() === 6) continue; // weekends never break it
+    else break;
+  }
+  return n;
+}
+
+// ---------- adesso ----------
+function rowHTML(t, opts = {}) {
+  const who = opts.noClient ? '' : cliNames(t);
+  return `<li class="row" data-id="${esc(t.id)}">
+    <button class="chk" type="button" data-a="done" aria-label="Segna fatta: ${esc(t.title)}"></button>
+    <div class="rt"><span class="tt">${esc(t.title)}</span>
+      <span class="meta">${who ? esc(who) + ' · ' : ''}<span class="${bucket(t) === 'over' ? 'late' : ''}">${esc(dueLabel(t))}</span>${urgent(t) ? ' · urgente' : ''}${waiting(t) ? ' · ti aspetta' : ''}</span></div>
+    <button class="mini hs" type="button" data-a="tomorrow">Domani</button>
+    <button class="mini" type="button" data-a="focus">Fai ora</button>
+  </li>`;
+}
+function whyLine(t) {
+  const who = cliNames(t), b = bucket(t);
+  if (waiting(t) && t.due && b === 'over') return `<strong>${esc(who || 'Qualcuno')}</strong> aspetta una tua risposta da ${plural(daysAgo(t.due), 'giorno', 'giorni')}.`;
+  if (waiting(t)) return `<strong>${esc(who || 'Qualcuno')}</strong> aspetta una tua risposta.`;
+  if (b === 'over') return `Doveva essere fatta ${daysAgo(t.due) === 1 ? 'ieri' : 'il ' + fmtD(t.due)}${who ? ` per <strong>${esc(who)}</strong>` : ''}. Chiudila e te la togli dalla testa.`;
+  if (b === 'today') return `È per oggi${who ? `, per <strong>${esc(who)}</strong>` : ''}${t.isDT ? ', ' + esc(dueLabel(t)) : ''}.`;
+  if (urgent(t)) return `È segnata come urgente${who ? `, per <strong>${esc(who)}</strong>` : ''}.`;
+  return `${who ? `Per <strong>${esc(who)}</strong>, ` : ''}${esc(dueLabel(t))}. Se hai 25 minuti, è la prossima.`;
+}
+function renderFocus(list) {
+  const el = $('focus');
+  if (!S.loaded.tasks) return;
+  const t = list[0];
+  const eyebrow = `<div class="eyebrow"><span>${esc(wd(today()))} ${today().getDate()} ${esc(today().toLocaleDateString('it-IT', { month: 'long' }))}</span><div class="seg" role="group" aria-label="Cosa mostrare"><button type="button" data-a="mode" data-m="work" aria-pressed="${S.mode === 'work'}">lavoro</button><button type="button" data-a="mode" data-m="life" aria-pressed="${S.mode === 'life'}">vita</button></div></div>`;
+  if (!t) {
+    delete el.dataset.id;
+    setHTML(el, eyebrow + `<h1 class="h1">Niente in <span class="mark">sospeso</span>. <span class="dimt">Respira.</span></h1><p class="lead">${S.mode === 'work' ? 'Nessuna attività di lavoro aperta. Se ti viene in mente qualcosa, scrivila nella barra in alto.' : 'Nessuna cosa personale aperta.'}</p>`);
+    return;
+  }
+  const steps = ls.get('rm-steps-' + pid(t.id), null);
+  const gm = safeUrl(t.gmail), nu = safeUrl(t.id), draft = draftOf(t);
+  el.dataset.id = t.id;
+  setHTML(el, eyebrow + `
+    <h1 class="h1">${esc(t.title)}</h1>
+    <p class="why">${whyLine(t)}</p>
+    ${draft ? `<div class="draft"><div class="draftHead"><span class="label">Bozza di risposta</span><span class="mono">${todoCount(draft) ? plural(todoCount(draft), 'parte da completare', 'parti da completare') : 'pronta'}</span></div><p class="draftTxt">${draftHTML(draft)}</p></div>` : ''}
+    ${steps ? `<ul class="steps">${steps.map((s, i) => `<li><label class="${s.d ? 'done' : ''}"><input type="checkbox" data-step="${i}" ${s.d ? 'checked' : ''}><span>${esc(s.t)}</span></label></li>`).join('')}</ul>` : ''}
+    <div class="actions">
+      ${draft && gm ? `<a class="btn btn-ink btn-lg" href="${esc(gm)}" target="_blank" rel="noopener" data-a="copyOpen">Copia e apri la mail <span class="arrow">→</span></a>`
+        : draft ? `<button class="btn btn-ink btn-lg" type="button" data-a="copy">Copia la risposta</button>`
+        : `<button class="btn btn-ink btn-lg" type="button" data-a="start">Inizia · 25 min <span class="arrow">→</span></button>`}
+      <button class="btn btn-acc btn-lg" type="button" data-a="done">✓ Fatta</button>
+      <button class="btn btn-ghost btn-lg" type="button" data-a="skip">Non ora</button>
+    </div>
+    <div class="more">
+      <button class="lnk" type="button" data-a="tomorrow">Spostala a domani</button>
+      <button class="lnk" type="button" data-a="later">Più avanti…</button>
+      ${sample && !steps && !draft ? '<button class="lnk" type="button" data-a="split">Non so da dove iniziare</button>' : ''}
+      ${draft && gm ? '<button class="lnk" type="button" data-a="copy">Copia e basta</button>' : ''}
+      ${draft ? '<button class="lnk" type="button" data-a="start">Timer 25 min</button>' : ''}
+      ${gm && !draft ? `<a class="lnk" href="${esc(gm)}" target="_blank" rel="noopener">Apri la mail ↗</a>` : ''}
+      ${nu ? `<a class="lnk" href="${esc(nu)}" target="_blank" rel="noopener">Notion ↗</a>` : ''}
+    </div>
+    <div class="later" id="laterBox" hidden>
+      <button class="btn btn-ghost btn-sm" type="button" data-a="monday">Lunedì</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-a="week">Tra una settimana</button>
+      <input class="field" type="date" id="laterDate" aria-label="Scegli una data">
+    </div>`);
+}
+function setHTML(el, html) { if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; } }
+function renderDay(all) {
+  const el = $('day');
+  if (!S.loaded.tasks) { el.hidden = true; return; }
+  const d = doneToday(), left = all.filter(t => bucket(t) === 'today').length;
+  const goal = Math.max(3, d + left), pct = Math.min(100, Math.round(d / goal * 100)), s = streak();
+  const msg = d === 0 ? 'Chiudine una e la barra parte.' : d >= goal ? 'Obiettivo di oggi fatto. Tutto il resto è extra.' : d === 1 ? 'Partito. La seconda è più facile.' : `Ne mancano ${goal - d} per l'obiettivo.`;
+  el.hidden = false;
+  el.innerHTML = `<div><b>Oggi: ${d} su ${goal}</b><span class="mono">${esc(msg)}</span></div>
+    <span class="streak ${s ? '' : 'off'}">${s ? `${plural(s, 'giorno', 'giorni')} di fila` : 'serie: 0'}</span>
+    <div class="bar"><span class="fill" style="width:${pct}%"></span></div>`;
+}
+function lostItems(allTasks) {
+  const top = $('focus').dataset.id, T = allTasks.filter(inMode).filter(t => t.id !== top), items = [];
+  const w = T.filter(t => waiting(t) && t.due && daysAgo(t.due) >= 2).sort((a, b) => a.due - b.due);
+  for (const t of w.slice(0, 2)) items.push({ kind: ['RISPOSTA', 'warm'], title: `${cliNames(t) || 'Un cliente'} aspetta da ${plural(daysAgo(t.due), 'giorno', 'giorni')}`, sub: t.title, btn: ['Rispondi ora', 'focus'], id: t.id });
+  if (w.length > 2) items.push({ kind: ['RISPOSTE', 'warm'], title: `Altre ${w.length - 2} risposte in attesa`, sub: 'clienti che ti hanno scritto', btn: ['Vedi clienti', 'goCli'] });
+  if (S.mode === 'work' && S.loaded.inv && S.loaded.clients) {
+    const miss = missingInvoices();
+    if (miss.length) items.push({ kind: ['FATTURE', 'acc'], title: `${plural(miss.length, 'fattura', 'fatture')} di ${MESI[new Date().getMonth()].toLowerCase()} da segnare`, sub: miss.map(c => c.name).join(', '), btn: ['Vai ai soldi', 'goSoldi'] });
+  }
+  const over = T.filter(t => bucket(t) === 'over' && !waiting(t)), none = T.filter(t => bucket(t) === 'none');
+  if (over.length || none.length) items.push({ kind: ['DA RIPIANIFICARE', over.length ? 'warm' : ''], title: [over.length ? `${plural(over.length, 'cosa rimasta', 'cose rimaste')} indietro` : '', none.length ? `${plural(none.length, 'cosa', 'cose')} senza data` : ''].filter(Boolean).join(' e '), sub: 'ridagli un giorno, una carta alla volta', btn: ['Giro veloce', 'sweep'] });
+  return items;
+}
+function renderLost(all) {
+  const el = $('lost');
+  if (!S.loaded.tasks) { el.innerHTML = '<li class="calm">Carico…</li>'; return; }
+  const items = lostItems(all);
+  const sweepN = all.filter(t => ['over', 'none'].includes(bucket(t))).length;
+  $('sweepBtn').hidden = !sweepN;
+  $('lostFoot').textContent = items.length ? `${plural(items.length, 'cosa', 'cose')} da guardare` : 'tutto sotto controllo';
+  const html = items.length ? items.map((it, i) => `<li class="node ${i === 0 ? 'first' : ''}" style="--i:${i}" ${it.id ? `data-id="${esc(it.id)}"` : ''}>
+      <span class="kind ${it.kind[1]}">${it.kind[0]}</span>
+      <div class="nTitle">${esc(it.title)}</div>
+      <div class="nRow"><span class="mono" style="overflow-wrap:anywhere">${esc(it.sub)}</span><button class="btn btn-ghost btn-sm" type="button" data-a="${it.btn[1]}">${esc(it.btn[0])} <span class="arrow">→</span></button></div>
+    </li>`).join('') : '<li class="calm"><b>Non ti stai perdendo niente.</b>Nessun cliente che aspetta da giorni, niente indietro, fatture a posto.</li>';
+  if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
+}
+function renderAll(all) {
+  const rest = all.filter(t => t.id !== $('focus').dataset.id);
+  $('allTitle').textContent = S.loaded.tasks ? `Vedi tutte le ${rest.length} attività` : 'Vedi tutte le attività';
+  $('allBtn').setAttribute('aria-expanded', String(S.showAll));
+  $('groups').hidden = !S.showAll;
+  if (!S.showAll) return;
+  const by = k => rest.filter(t => bucket(t) === k);
+  const G = [['over', 'Rimaste indietro', 'warm'], ['today', 'Oggi', 'acc'], ['week', 'Prossimi 7 giorni', ''], ['none', 'Senza data', ''], ['later', 'Più avanti', '']];
+  $('groups').innerHTML = G.map(([k, name, cls]) => { const L = by(k); if (!L.length) return '';
+    return `<div class="tile grp"><h4><span class="kind ${cls}">${L.length}</span>${name}</h4><ul class="rows">${L.map(t => rowHTML(t, { noClient: S.mode === 'life' })).join('')}</ul></div>`; }).join('') || '<p class="empty">Nient\'altro. Solo quella in cima.</p>';
+}
+function renderAdesso() {
+  const all = tasks().filter(inMode).sort(cmp);
+  renderFocus(all); renderDay(all); renderLost(all); renderAll(all);
+}
+
+// ---------- clienti ----------
+function cliStats(c, T) {
+  const L = T.filter(t => t.cl.includes(c.id));
+  return { L, open: L.length, wait: L.filter(waiting).length, over: L.filter(t => bucket(t) === 'over').length };
+}
+function cardHTML(c, s) {
+  const hot = s.wait || s.over;
+  const bits = [s.wait ? `${s.wait} ti aspett${s.wait > 1 ? 'ano' : 'a'}` : '', s.over ? `${s.over} indietro` : ''].filter(Boolean).join(' · ') || 'tutto in pari';
+  return `<button class="cc" type="button" data-c="${esc(c.id)}">
+    <div class="ccH"><span class="mono">${c.imp ? eur(c.imp) + ' / mese' : esc((c.fatt || '–').toLowerCase())}</span>${c.tipo ? `<span class="kind">${esc(c.tipo)}</span>` : ''}</div>
+    <strong>${s.open}</strong><b>${esc(c.name)}</b>
+    <span class="sig ${hot ? 'hot' : ''}">${esc(bits)}</span>
+  </button>`;
+}
+function renderClienti() {
+  const T = tasks(), C = clients();
+  const act = C.filter(c => c.stato === 'Attivo').map(c => ({ c, s: cliStats(c, T) })).sort((a, b) => (b.s.wait + b.s.over) - (a.s.wait + a.s.over) || b.s.open - a.s.open);
+  const old = C.filter(c => c.stato !== 'Attivo').map(c => ({ c, s: cliStats(c, T) }));
+  const w = act.filter(x => x.s.wait).length;
+  $('cliSub').textContent = S.loaded.clients ? `${act.length} clienti attivi. Il numero grande sono le cose aperte${w ? `; ${w === 1 ? '1 cliente aspetta' : w + ' clienti aspettano'} una tua risposta e ${w === 1 ? 'sta' : 'stanno'} in cima.` : '.'}` : 'Carico i clienti…';
+  $('cliGrid').innerHTML = act.map(x => cardHTML(x.c, x.s)).join('') || (S.loaded.clients ? '<p class="empty">Nessun cliente attivo.</p>' : '');
+  $('cliOld').innerHTML = old.map(x => cardHTML(x.c, x.s)).join('') || '<p class="empty">Nessuno.</p>';
+  if (S.cli && $('cliDlg').open) fillClient(S.cli);
+}
+function fillClient(id) {
+  const c = cliMap()[id]; if (!c) return;
+  const s = cliStats(c, tasks());
+  $('cliH').textContent = c.name;
+  const kv = [['stato', c.stato], ['tipo', c.tipo], ['fatturazione', c.fatt], ['importo mensile', c.imp ? eur(c.imp) : ''], ['contratto', c.contratto], ['fattura a', c.fattA], ['email', c.email]].filter(x => x[1]);
+  $('cliKv').innerHTML = kv.map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('');
+  $('cliNote').hidden = !c.note; $('cliNote').textContent = c.note;
+  $('cliTasks').innerHTML = s.L.sort(cmp).map(t => rowHTML(t, { noClient: true })).join('') || '<li class="empty">Niente di aperto per questo cliente.</li>';
+  const u = safeUrl(c.url); $('cliNotion').hidden = !u; if (u) $('cliNotion').href = u;
+}
+
+// ---------- soldi ----------
+function invoices() {
+  const now = Date.now();
+  return S.raw.inv.map(r => {
+    const o = S.ov[r.url] && S.ov[r.url].until > now ? S.ov[r.url] : {};
+    return { id: r.url, desc: r.Descrizione || '', cl: rel(r.Cliente), imp: +r['Importo lordo'] || 0, anno: r.Anno || '', mese: r.Mese || '', stato: r['Stato pagamento'] || '', em: parseDue(r['date:Data emissione:start']), ...o };
+  }).concat(S.tmpInv);
+}
+function missingInvoices() {
+  const now = new Date(), mese = MESI[now.getMonth()], anno = String(now.getFullYear()), I = invoices();
+  return clients().filter(c => c.stato === 'Attivo' && c.imp > 0 && c.fatt !== 'A ore').filter(c => !I.some(x => x.cl.includes(c.id) && x.mese === mese && x.anno === anno));
+}
+function renderSoldi() {
+  const C = clients().filter(c => c.stato === 'Attivo'), m = cliMap();
+  const paying = C.filter(c => c.imp > 0).sort((a, b) => b.imp - a.imp);
+  const tot = paying.reduce((s, c) => s + c.imp, 0), max = paying[0]?.imp || 1;
+  $('mrr').textContent = S.loaded.clients ? eur(tot) : '–';
+  $('mrrBars').innerHTML = paying.map(c => `<div class="br"><span>${esc(c.name)}</span><span class="tr"><span class="fl" style="width:${(c.imp / max * 100).toFixed(1)}%"></span></span><em>${eur(c.imp)}</em></div>`).join('');
+  $('caseF').innerHTML = S.loaded.clients ? [[eur(tot * .65), 'netto stimato dopo il 35%'], [String(paying.length), 'clienti che pagano'], [eur(paying.length ? tot / paying.length : 0), 'media per cliente']].map(([v, k]) => `<div><strong>${v}</strong><span class="monoDark">${k}</span></div>`).join('') : '';
+  const now = new Date(), mese = MESI[now.getMonth()], anno = String(now.getFullYear());
+  $('monthLabel').textContent = `Fatture di ${mese.toLowerCase()}`;
+  $('monthTitle').innerHTML = `Hai fatturato <span class="mark">${esc(mese.toLowerCase())}</span>?`;
+  const I = invoices();
+  const fixed = C.filter(c => c.imp > 0 && c.fatt !== 'A ore');
+  $('monthInv').innerHTML = !S.loaded.inv ? '<p class="empty">Carico le fatture…</p>' : fixed.map((c, i) => {
+    const f = I.find(x => x.cl.includes(c.id) && x.mese === mese && x.anno === anno);
+    const st = f ? `<span class="st ${f.stato === 'Pagata' ? 'ok' : f.stato === 'In ritardo' ? 'bad' : ''}">${esc((f.stato || 'creata').toLowerCase())}</span>` : `<button class="btn btn-acc btn-sm" type="button" data-a="mkInv" data-c="${esc(c.id)}">+ Segna da emettere</button>`;
+    return `<div class="li"><span class="key">${String.fromCharCode(65 + (i % 26))}</span><div class="rt"><span class="tt">${esc(c.name)}</span><span class="meta">${esc(c.fatt.toLowerCase())}${c.fattA ? ' · fattura a ' + esc(c.fattA) : ''}</span></div><span class="amt">${eur(c.imp)}</span>${st}</div>`;
+  }).join('') || '<p class="empty">Nessun cliente a importo fisso.</p>';
+  const open = I.filter(i => ['Emessa', 'In ritardo', 'Da emettere'].includes(i.stato)).sort((a, b) => (a.em || 0) - (b.em || 0));
+  const sum = s => open.filter(i => s.includes(i.stato)).reduce((a, i) => a + i.imp, 0);
+  const toGet = sum(['Emessa', 'In ritardo']);
+  $('kpis').innerHTML = S.loaded.inv ? [[eur(toGet), 'Fatturato, non ancora pagato', 'emesse o in ritardo'], [eur(toGet * .35), 'Da tenere per le tasse', 'il 35% di quello sopra'], [eur(sum(['Da emettere'])), 'Ancora da emettere', 'fatture da fare']].map(([v, k, s]) => `<div class="tile kpi"><strong>${v}</strong><b>${k}</b><br><span class="mono">${s}</span></div>`).join('') : '';
+  $('toCollect').innerHTML = !S.loaded.inv ? '<p class="empty">Carico le fatture…</p>' : open.map((i, n) => {
+    const who = i.cl.map(x => m[x]?.name).filter(Boolean).join(', ') || i.desc;
+    const when = i.em ? 'emessa il ' + fmtD(i.em) + (i.em.getFullYear() !== now.getFullYear() ? ' ' + i.em.getFullYear() : '') : [i.mese, i.anno].filter(Boolean).join(' ').toLowerCase();
+    const btn = String(i.id).startsWith('tmp') ? '' : i.stato === 'Da emettere' ? `<button class="mini" type="button" data-a="invSent" data-i="${esc(i.id)}">Emessa</button>` : `<button class="mini" type="button" data-a="invPaid" data-i="${esc(i.id)}">Pagata ✓</button>`;
+    return `<div class="li"><span class="key">${String.fromCharCode(65 + (n % 26))}</span><div class="rt"><span class="tt">${esc(who)}</span><span class="meta">${esc(i.desc)} · ${esc(when)}</span></div><span class="amt">${eur(i.imp)}</span><span class="st ${i.stato === 'In ritardo' ? 'bad' : ''}">${esc(i.stato.toLowerCase())}</span>${btn}</div>`;
+  }).join('') || '<p class="empty">Tutto incassato. Bella lì.</p>';
+}
+
+function renderNav() {
+  const T = tasks();
+  const w = clients().filter(c => c.stato === 'Attivo' && T.some(t => waiting(t) && t.cl.includes(c.id))).length;
+  $('nCli').hidden = !w; $('nCli').textContent = w;
+  const miss = S.loaded.inv && S.loaded.clients ? missingInvoices().length + invoices().filter(i => i.stato === 'In ritardo').length : 0;
+  $('nSoldi').hidden = !miss; $('nSoldi').textContent = miss;
+}
+const route = () => { const h = location.hash.slice(1); return ['clienti', 'soldi'].includes(h) ? h : 'adesso'; };
+function render() {
+  const v = route();
+  document.querySelectorAll('.view').forEach(s => s.hidden = s.id !== 'v-' + v);
+  document.querySelectorAll('#nav a').forEach(a => { if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (v === 'adesso') renderAdesso(); else if (v === 'clienti') renderClienti(); else renderSoldi();
+  renderNav(); renderStatus();
+  if (!$('focusMode').hidden) renderFocusMode();
+}
+
+// ---------- status / errors ----------
+const ERR = {
+  needs_reauth: 'Sei uscito: ti riporto alla pagina di accesso.',
+  offline: 'Sei offline: riprovo appena torna la connessione.'
+};
+const errMsg = e => (e && ERR[e.code]) || (e && e.message) || 'Qualcosa non è andato con Notion.';
+function renderStatus() {
+  const el = $('status'), txt = $('statusTxt');
+  const errs = Object.values(S.err).filter(Boolean);
+  if (errs.length) { el.className = 'status bad'; txt.textContent = errMsg(errs[0]); return; }
+  const at = Math.max(0, ...Object.values(S.at));
+  el.className = 'status' + (at ? ' ok' : '');
+  txt.textContent = at ? `notion live · aggiornato alle ${new Date(at).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}` : 'leggo notion…';
+}
+
+// ---------- toast & confetti ----------
+let toastT;
+function toast(msg, label, fn, lbl = 'fatto') {
+  $('toastLbl').textContent = lbl; $('toastTxt').textContent = msg; const b = $('toastBtn');
+  b.hidden = !label; b.textContent = label || ''; b.onclick = () => { $('toast').classList.remove('on'); fn && fn(); };
+  $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), label ? 7000 : 3800);
+}
+function confetti(from) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = from?.getBoundingClientRect?.() || { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
+  const x = r.left + r.width / 2, y = r.top + r.height / 2, cols = ['#e8ff47', '#b9cc2e', '#0b0c0e', '#f1ff8a'];
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement('i'); p.className = 'cf';
+    const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 110;
+    p.style.cssText = `left:${x}px;top:${y}px;background:${cols[i % 4]};--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 40}px;--r:${Math.random() * 540 - 270}deg`;
+    document.body.appendChild(p); setTimeout(() => p.remove(), 950);
+  }
+}
+const CHEERS = ['Una in meno. Avanti la prossima.', 'Fatta. Il cervello ringrazia.', 'Ottimo, la barra sale.', 'Via dalla testa. Bravo.', 'Un\'altra chiusa. Stai andando.'];
+
+// ---------- notion io ----------
+async function api(path, body) {
+  let r;
+  try {
+    r = await fetch(path, body === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  } catch { throw { code: 'offline' }; }
+  if (r.status === 401) { location.href = '/api/auth/signin?callbackUrl=' + encodeURIComponent(location.pathname); throw { code: 'needs_reauth' }; }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw { code: 'server', message: j.error || 'Qualcosa non è andato con Notion.' };
+  return j;
+}
+const SRC = ['clients', 'tasks', 'inv'];
+const gen = {};
+async function load(k) {
+  const g = gen[k] = (gen[k] || 0) + 1;
+  try {
+    const j = await api('/api/crm/data?k=' + k);
+    if (gen[k] !== g) return;
+    S.raw[k] = j.results || []; S.loaded[k] = true; S.err[k] = null; S.at[k] = Date.now();
+    ls.set('rm-cache-' + k, { at: S.at[k], rows: S.raw[k] });
+    if (k === 'tasks') S.tmp = []; if (k === 'inv') S.tmpInv = [];
+  } catch (e) { if (gen[k] === g) S.err[k] = e; }
+  render();
+}
+const loadAll = () => SRC.forEach(load);
+let refT;
+function refreshSoon() { clearTimeout(refT); refT = setTimeout(loadAll, 2500); }
+const upd = (id, props) => api('/api/crm/update', { page_id: id, properties: props });
+const create = (ds, pages) => api('/api/crm/create', { data_source_id: ds.replace('collection://', ''), pages });
+const failed = (e, what) => toast(`${what}: non salvato in Notion. ${errMsg(e)}`, null, null, 'attenzione');
+
+// ---------- task actions ----------
+const T = id => tasks().find(t => t.id === id);
+function done(id, srcEl) {
+  const t = T(id); if (!t || String(id).startsWith('tmp')) return;
+  const prev = t.stato;
+  if (S.pin === id) S.pin = null;
+  confetti(srcEl);
+  setOv(id, { stato: 'Done' }); bumpDone(1); render();
+  const f = $('focus'); f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop');
+  toast(CHEERS[doneToday() % CHEERS.length], 'Annulla', () => {
+    setOv(id, { stato: prev }); bumpDone(-1); render();
+    upd(id, { Stato: prev }).catch(e => failed(e, 'Annulla'));
+  });
+  upd(id, { Stato: 'Done' }).then(refreshSoon).catch(e => { clearOv(id); bumpDone(-1); render(); failed(e, 'Fatta'); });
+}
+function moveTo(id, d, quiet) {
+  const t = T(id); if (!t || String(id).startsWith('tmp')) return Promise.resolve();
+  const key = keyOf(d), prev = { dueRaw: t.dueRaw, isDT: t.isDT };
+  S.skip.delete(id); if (S.pin === id) S.pin = null;
+  setOv(id, { dueRaw: key, isDT: false });
+  if (!quiet) { render(); toast(`Spostata a ${wd(d)} ${fmtD(d)}.`, 'Annulla', () => { setOv(id, prev); render(); upd(id, { 'date:Deadline:start': prev.dueRaw, 'date:Deadline:is_datetime': prev.isDT ? 1 : 0 }).catch(e => failed(e, 'Annulla')); }, 'spostata'); }
+  return upd(id, { 'date:Deadline:start': key, 'date:Deadline:is_datetime': 0 }).then(() => { if (!quiet) refreshSoon(); }).catch(e => { clearOv(id); render(); failed(e, 'Data'); throw e; });
+}
+async function split(t) {
+  if (!sample) return;
+  const el = $('focus').querySelector('[data-a=split]'); if (el) { el.textContent = 'Ci penso…'; el.disabled = true; }
+  try {
+    const r = await sample.json(`Aiuta una persona con ADHD a iniziare questa attività di lavoro (agenzia di email marketing Klaviyo/Shopify). Spezzala in 3-5 passi minuscoli, ognuno fattibile in meno di 10 minuti, in italiano, che iniziano con un verbo. Il primo passo deve essere ridicolmente facile (es. "Apri la mail di ..."). Niente spiegazioni.
+Attività: ${t.title}
+Cliente: ${cliNames(t) || 'nessuno'}
+Note: ${t.note || '-'}
+Rispondi solo con JSON: {"passi":["...","..."]}`, { modelTier: 'default' });
+    const p = (r?.passi || []).filter(x => typeof x === 'string').slice(0, 6);
+    if (p.length) ls.set('rm-steps-' + pid(t.id), p.map(x => ({ t: x, d: false })));
+  } catch (e) { toast(e?.code === 'not_granted' ? 'Claude non è disponibile qui.' : 'Non sono riuscito a spezzarla, riprova tra poco.', null, null, 'attenzione'); }
+  render();
+}
+
+// ---------- focus mode ----------
+const F = { id: null, end: 0, len: 25 * 60000, timer: null };
+function openFocus(id, minutes = 25) {
+  F.id = id; F.len = minutes * 60000; F.end = Date.now() + F.len;
+  ls.set('rm-focus', { id, end: F.end, len: F.len });
+  $('focusMode').hidden = false; document.body.style.overflow = 'hidden';
+  renderFocusMode(); tick(); clearInterval(F.timer); F.timer = setInterval(tick, 1000);
+}
+function closeFocus() { $('focusMode').hidden = true; document.body.style.overflow = ''; clearInterval(F.timer); F.id = null; ls.set('rm-focus', null); render(); }
+function renderFocusMode() {
+  const t = T(F.id); if (!t) { closeFocus(); return; }
+  $('fWho').textContent = (cliNames(t) || 'concentrazione') + ' · telefono lontano';
+  $('fTitle').textContent = t.title;
+  const steps = ls.get('rm-steps-' + pid(t.id), null);
+  const fd = draftOf(t);
+  $('fDraft').hidden = !fd; $('fDraft').innerHTML = fd ? draftHTML(fd) : '';
+  $('fSteps').innerHTML = steps ? steps.map((s, i) => `<li><label class="${s.d ? 'done' : ''}"><input type="checkbox" data-step="${i}" data-fid="${esc(pid(t.id))}" ${s.d ? 'checked' : ''}><span>${esc(s.t)}</span></label></li>`).join('') : '';
+  const over = F.end <= Date.now();
+  $('fAct').innerHTML = over
+    ? `<button class="btn btn-acc btn-lg" type="button" data-a="fDone">✓ Fatta</button><button class="btn btn-dark btn-lg" type="button" data-a="fMore">Altri 10 minuti</button><button class="btn btn-dark btn-lg" type="button" data-a="fExit">Pausa</button>`
+    : `<button class="btn btn-acc btn-lg" type="button" data-a="fDone">✓ Fatta</button>${fd ? '<button class="btn btn-dark btn-lg" type="button" data-a="fCopy">Copia la risposta</button>' : ''}${sample && !steps && !fd ? '<button class="btn btn-dark btn-lg" type="button" data-a="fSplit">Mi sono bloccato</button>' : ''}<button class="btn btn-dark btn-lg" type="button" data-a="fExit">Esci</button>`;
+}
+function tick() {
+  const left = Math.max(0, F.end - Date.now());
+  $('fTime').textContent = left ? `${pad(Math.floor(left / 60000))}:${pad(Math.floor(left / 1000) % 60)}` : 'Tempo!';
+  $('fBar').style.width = (100 - left / F.len * 100) + '%';
+  if (!left && !F.rang) { F.rang = true; renderFocusMode(); try { navigator.vibrate?.(200); } catch {} }
+  if (left) F.rang = false;
+}
+
+// ---------- sweep (giro veloce) ----------
+const SW = { list: [], i: 0, done: 0 };
+function openSweep() {
+  SW.list = tasks().filter(inMode).filter(t => ['over', 'none'].includes(bucket(t))).sort((a, b) => (urgent(b) - urgent(a)) || (waiting(b) - waiting(a)) || ((a.due || 9e15) - (b.due || 9e15))).map(t => t.id);
+  SW.i = 0; SW.done = 0;
+  drawSweep(); $('sweepDlg').showModal();
+}
+function drawSweep() {
+  const n = SW.list.length;
+  $('swProg').innerHTML = Array.from({ length: Math.min(n, 12) }, (_, k) => `<i class="${k < Math.round(SW.i / Math.max(n, 1) * Math.min(n, 12)) ? 'on' : ''}"></i>`).join('');
+  if (SW.i >= n) {
+    $('swStep').textContent = `${n} / ${n}`;
+    $('swH').innerHTML = 'Lista <span class="mark">pulita</span>.';
+    $('swBody').innerHTML = `<p class="lead" style="margin:0 0 20px">${plural(SW.done, 'cosa sistemata', 'cose sistemate')}. Niente più indietro o senza data.</p><button class="btn btn-ink btn-lg" type="button" data-a="swEnd">Torna ad adesso <span class="arrow">→</span></button>`;
+    confetti($('swH'));
+    return;
+  }
+  const t = T(SW.list[SW.i]);
+  if (!t) { SW.i++; drawSweep(); return; }
+  $('swStep').textContent = `${SW.i + 1} / ${n}`;
+  $('swH').textContent = 'Quando la fai?';
+  const who = cliNames(t);
+  $('swBody').innerHTML = `<div class="card pop" data-id="${esc(t.id)}">
+      <div>${who ? `<span class="kind acc">${esc(who)}</span> ` : ''}<span class="kind ${bucket(t) === 'over' ? 'warm' : ''}">${esc(dueLabel(t))}</span></div>
+      <div class="h3">${esc(t.title)}</div>
+    </div>
+    <div class="choices" data-id="${esc(t.id)}">
+      <button class="btn btn-ink" type="button" data-a="swToday">Oggi</button>
+      <button class="btn btn-ghost" type="button" data-a="swTomorrow">Domani</button>
+      <button class="btn btn-ghost" type="button" data-a="swWeek">Settimana prossima</button>
+      <button class="btn btn-acc" type="button" data-a="swDone">Già fatta / non serve</button>
+    </div>
+    <div class="act" style="justify-content:space-between"><button class="lnk" type="button" data-a="swSkip">Salta questa</button><button class="lnk" type="button" data-a="swEnd">Basta così</button></div>`;
+}
+function sweepStep(act, id) {
+  const fn = { swToday: () => moveTo(id, today(), true), swTomorrow: () => moveTo(id, addDays(today(), 1), true), swWeek: () => moveTo(id, nextMonday(), true) }[act];
+  if (act === 'swDone') { const t = T(id); if (t) { setOv(id, { stato: 'Done' }); upd(id, { Stato: 'Done' }).catch(e => { clearOv(id); failed(e, 'Chiusura'); }); } }
+  else if (fn) fn().catch(() => {});
+  if (act !== 'swSkip') SW.done++;
+  SW.i++; drawSweep(); render();
+}
+
+// ---------- quick capture ----------
+// Full name first; otherwise a distinctive first word (4+ letters) that only one active client has.
+function guessClient(s) {
+  const low = ' ' + s.toLowerCase() + ' ', act = clients().filter(c => c.stato === 'Attivo');
+  const full = act.find(c => low.includes(c.name.toLowerCase().replace(/\s*\(.*\)\s*/g, '').trim()));
+  if (full) return full;
+  const first = c => c.name.toLowerCase().split(/[\s(]/)[0];
+  const hits = act.filter(c => first(c).length >= 4 && new RegExp('[^a-zà-ù]' + first(c).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[^a-zà-ù]').test(low));
+  return hits.length === 1 && act.filter(c => first(c) === first(hits[0])).length === 1 ? hits[0] : null;
+}
+async function quickSave(e) {
+  e.preventDefault();
+  const inp = $('qIn'), txt = inp.value.trim(); if (!txt) return;
+  const c = guessClient(txt), d = quickDate(txt), u = /urgent/i.test(txt);
+  inp.value = '';
+  const tmp = { id: 'tmp-' + Date.now(), title: txt.slice(0, 200), cl: c ? [c.id] : [], stato: 'Not started', prio: u ? '🔴 Urgente' : '', dueRaw: d ? keyOf(d) : null, isDT: false, gmail: '', note: '', block: '' };
+  S.tmp = S.tmp.concat([tmp]); render();
+  try {
+    await create(TASK_DS, [{ properties: { Task: tmp.title, 'Priorità': u ? '🔴 Urgente' : '🟡 Media', ...(c ? { Cliente: [c.url] } : {}), ...(d ? { 'date:Deadline:start': keyOf(d), 'date:Deadline:is_datetime': 0 } : {}) } }]);
+    toast(`Salvata${c ? ' per ' + c.name : ''}${d ? ', ' + wd(d) + ' ' + fmtD(d) : ', senza data'}. Puoi dimenticartela.`, null, null, 'in notion');
+    refreshSoon();
+  } catch (err) { S.tmp = S.tmp.filter(x => x !== tmp); inp.value = txt; render(); failed(err, 'Nota'); }
+}
+
+// ---------- long capture ----------
+let capItems = [];
+function openCap() { $('capDlg').showModal(); setTimeout(() => $('dump').focus(), 30); }
+function cliOptions(sel) { return '<option value="">Personale / nessun cliente</option>' + clients().filter(c => c.stato === 'Attivo').map(c => `<option value="${esc(c.id)}" ${c.id === sel ? 'selected' : ''}>${esc(c.name)}</option>`).join(''); }
+function drawCap() {
+  $('capList').innerHTML = capItems.map((it, i) => `<li>
+    <span class="key">${String.fromCharCode(65 + (i % 26))}</span>
+    <input class="field" id="cap-t-${i}" value="${esc(it.t)}" aria-label="Attività">
+    <button class="x" type="button" data-rm="${i}" aria-label="Togli">×</button>
+    <div class="two"><select class="field" id="cap-c-${i}" aria-label="Cliente">${cliOptions(it.c)}</select><input class="field" id="cap-d-${i}" type="date" value="${esc(it.d || '')}" aria-label="Data"></div>
+  </li>`).join('');
+  const has = capItems.length > 0;
+  $('capSaveRow').hidden = !has; $('prog2').classList.toggle('on', has);
+  $('capStep').textContent = has ? 'passo 2 / 2' : 'passo 1 / 2';
+  $('capH').textContent = has ? 'Controlla e salva.' : 'Svuota la testa.';
+  $('capSave').textContent = `Salva ${capItems.length === 1 ? '1 attività' : capItems.length + ' attività'} in Notion`;
+}
+const fallbackItems = txt => txt.split(/\n+/).map(s => s.trim()).filter(Boolean).map(s => { const d = quickDate(s); return { t: s.slice(0, 200), c: guessClient(s)?.id || '', d: d ? keyOf(d) : '', u: /urgent/i.test(s) }; });
+async function sortDump() {
+  const txt = $('dump').value.trim(); if (!txt) { $('capMsg').textContent = 'Scrivi qualcosa prima.'; return; }
+  const C = clients().filter(c => c.stato === 'Attivo');
+  if (sample) {
+    $('capMsg').textContent = 'Smisto…'; $('sortBtn').disabled = true;
+    try {
+      const td = today();
+      const r = await sample.json(`Sei l'assistente di un freelance di email marketing con ADHD. Oggi è ${wd(td)} ${keyOf(td)}.
+Trasforma questo testo in attività concrete e brevi, ognuna che inizia con un verbo. Non inventare attività che non ci sono.
+Clienti possibili (usa ESATTAMENTE uno di questi nomi, oppure null se è una cosa personale o il cliente non è chiaro): ${JSON.stringify(C.map(c => c.name))}
+Date: trasforma "domani", "venerdì", "entro lunedì", "il 15" in YYYY-MM-DD a partire da oggi. Se non c'è una data, metti null.
+urgente: true solo se il testo lo dice esplicitamente.
+Rispondi solo con JSON: {"items":[{"titolo":"...","cliente":"nome o null","data":"YYYY-MM-DD o null","urgente":false}]}
+Testo:
+"""${txt}"""`, { modelTier: 'default' });
+      const byName = Object.fromEntries(C.map(c => [c.name.toLowerCase(), c.id]));
+      capItems = (r?.items || []).filter(x => x && typeof x.titolo === 'string' && x.titolo.trim()).map(x => ({
+        t: x.titolo.trim().slice(0, 200), c: byName[String(x.cliente || '').toLowerCase()] || '',
+        d: /^\d{4}-\d{2}-\d{2}$/.test(x.data || '') ? x.data : '', u: !!x.urgente
+      }));
+      $('capMsg').textContent = capItems.length ? 'Puoi cambiare tutto prima di salvare.' : 'Non ho trovato attività in questo testo.';
+    } catch { capItems = fallbackItems(txt); $('capMsg').textContent = 'Ho diviso il testo riga per riga.'; }
+    $('sortBtn').disabled = false;
+  } else { capItems = fallbackItems(txt); $('capMsg').textContent = 'Una riga, una attività.'; }
+  drawCap();
+}
+async function saveCap() {
+  capItems = capItems.map((it, i) => ({ ...it, t: ($('cap-t-' + i)?.value || '').trim(), c: $('cap-c-' + i)?.value || '', d: $('cap-d-' + i)?.value || '' })).filter(it => it.t);
+  if (!capItems.length) return;
+  const m = cliMap(), btn = $('capSave'); btn.disabled = true; btn.textContent = 'Salvo…';
+  const pages = capItems.map(it => ({ properties: {
+    Task: it.t, 'Priorità': it.u ? '🔴 Urgente' : '🟡 Media',
+    ...(it.c && m[it.c] ? { Cliente: [m[it.c].url] } : {}),
+    ...(it.d ? { 'date:Deadline:start': it.d, 'date:Deadline:is_datetime': 0 } : {})
+  } }));
+  try {
+    await create(TASK_DS, pages);
+    S.tmp = S.tmp.concat(capItems.map((it, i) => ({ id: 'tmp-' + Date.now() + i, title: it.t, cl: it.c ? [it.c] : [], stato: 'Not started', prio: it.u ? '🔴 Urgente' : '', dueRaw: it.d || null, isDT: false, gmail: '', note: '', block: '' })));
+    toast(`${capItems.length} attività salvate in Notion. Testa più leggera.`, null, null, 'in notion');
+    capItems = []; $('dump').value = ''; $('capMsg').textContent = ''; btn.disabled = false; drawCap(); $('capDlg').close();
+    render(); refreshSoon(); return;
+  } catch (e) { $('capMsg').textContent = 'Non salvato. ' + errMsg(e) + ' Se riprovi, controlla prima in Notion che non ci siano già.'; }
+  btn.disabled = false; drawCap();
+}
+
+// ---------- client quick add + invoices ----------
+async function addForClient() {
+  const c = cliMap()[S.cli], t = $('cadd').value.trim(), d = $('caddd').value; if (!c || !t) return;
+  $('caddBtn').disabled = true;
+  try {
+    await create(TASK_DS, [{ properties: { Task: t, Cliente: [c.url], 'Priorità': '🟡 Media', ...(d ? { 'date:Deadline:start': d, 'date:Deadline:is_datetime': 0 } : {}) } }]);
+    S.tmp = S.tmp.concat([{ id: 'tmp-' + Date.now(), title: t, cl: [c.id], stato: 'Not started', prio: '', dueRaw: d || null, isDT: false, gmail: '', note: '', block: '' }]);
+    $('cadd').value = ''; $('caddd').value = ''; toast(`Aggiunta per ${c.name}.`, null, null, 'in notion'); render(); refreshSoon();
+  } catch (e) { failed(e, 'Attività'); }
+  $('caddBtn').disabled = false;
+}
+async function mkInv(cid, btn) {
+  const c = cliMap()[cid]; if (!c) return; btn.disabled = true;
+  const now = new Date(), mese = MESI[now.getMonth()], anno = String(now.getFullYear());
+  try {
+    await create(INV_DS, [{ properties: { Descrizione: `${c.name} · ${mese} ${anno}`, Cliente: [c.url], 'Importo lordo': c.imp, Anno: anno, Mese: mese, 'Stato pagamento': 'Da emettere', 'Tipo documento': '📄 Fattura' } }]);
+    S.tmpInv = S.tmpInv.concat([{ id: 'tmp-' + Date.now(), desc: `${c.name} · ${mese} ${anno}`, cl: [c.id], imp: c.imp, anno, mese, stato: 'Da emettere', em: null }]);
+    toast(`Fattura di ${mese.toLowerCase()} per ${c.name} segnata in Notion.`, null, null, 'in notion'); render(); refreshSoon();
+  } catch (e) { btn.disabled = false; failed(e, 'Fattura'); }
+}
+function setInv(id, stato, prev) {
+  setOv(id, { stato }); render();
+  toast(stato === 'Pagata' ? 'Incassata. Ricordati il 35% per le tasse.' : 'Segnata come emessa.', 'Annulla', () => { setOv(id, { stato: prev }); render(); upd(id, { 'Stato pagamento': prev }).catch(e => failed(e, 'Annulla')); });
+  upd(id, { 'Stato pagamento': stato }).then(refreshSoon).catch(e => { clearOv(id); render(); failed(e, 'Fattura'); });
+}
+
+// ---------- events ----------
+document.addEventListener('click', e => {
+  const rm = e.target.closest('[data-rm]');
+  if (rm) { capItems = capItems.map((it, i) => ({ ...it, t: $('cap-t-' + i)?.value ?? it.t, c: $('cap-c-' + i)?.value ?? it.c, d: $('cap-d-' + i)?.value ?? it.d })); capItems.splice(+rm.dataset.rm, 1); drawCap(); return; }
+  const card = e.target.closest('[data-c]:not([data-a])');
+  if (card) { S.cli = card.dataset.c; fillClient(S.cli); $('cliDlg').showModal(); return; }
+  const a = e.target.closest('[data-a]'); if (!a) return;
+  const act = a.dataset.a, row = a.closest('[data-id]');
+  const id = row ? row.dataset.id : $('focus').dataset.id;
+  const t = id && T(id);
+  switch (act) {
+    case 'done': done(id, a); break;
+    case 'tomorrow': moveTo(id, addDays(today(), 1)).catch(() => {}); break;
+    case 'monday': moveTo(id, nextMonday()).catch(() => {}); break;
+    case 'week': moveTo(id, addDays(today(), 7)).catch(() => {}); break;
+    case 'later': $('laterBox').hidden = !$('laterBox').hidden; break;
+    case 'skip': S.skip.add(id); render(); toast('Va in fondo alla fila. Ecco la prossima.', null, null, 'non ora'); break;
+    case 'mode': S.mode = a.dataset.m; ls.set('rm-mode', S.mode); S.pin = null; render(); break;
+    case 'focus': S.pin = id; S.skip.delete(id); if ($('cliDlg').open) $('cliDlg').close(); if (location.hash !== '#adesso') location.hash = '#adesso'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
+    case 'start': if (t) openFocus(t.id); break;
+    case 'copy': if (t) copyDraft(t, false); break;
+    case 'copyOpen': if (t) copyDraft(t, true); break;
+    case 'fCopy': { const ft = T(F.id); if (ft) copyDraft(ft, false); break; }
+    case 'split': if (t) split(t); break;
+    case 'goCli': location.hash = '#clienti'; break;
+    case 'goSoldi': location.hash = '#soldi'; break;
+    case 'sweep': openSweep(); break;
+    case 'fDone': { const fid = F.id; closeFocus(); done(fid, $('focus').querySelector('[data-a=done]')); break; }
+    case 'fMore': F.end = Date.now() + 10 * 60000; F.len = 10 * 60000; F.rang = false; ls.set('rm-focus', { id: F.id, end: F.end, len: F.len }); renderFocusMode(); tick(); break;
+    case 'fExit': closeFocus(); break;
+    case 'fSplit': { const ft = T(F.id); if (ft) { a.textContent = 'Ci penso…'; a.disabled = true; split(ft).then(renderFocusMode); } break; }
+    case 'swEnd': $('sweepDlg').close(); break;
+    case 'swToday': case 'swTomorrow': case 'swWeek': case 'swDone': case 'swSkip': sweepStep(act, a.closest('[data-id]').dataset.id); break;
+    case 'mkInv': mkInv(a.dataset.c, a); break;
+    case 'invPaid': { const i = invoices().find(x => x.id === a.dataset.i); if (i) setInv(i.id, 'Pagata', i.stato); break; }
+    case 'invSent': { const i = invoices().find(x => x.id === a.dataset.i); if (i) setInv(i.id, 'Emessa', i.stato); break; }
+  }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'laterDate' && e.target.value) { const [y, m, d] = e.target.value.split('-').map(Number); moveTo($('focus').dataset.id, new Date(y, m - 1, d)).catch(() => {}); }
+  if (e.target.dataset.step != null) {
+    const id = e.target.dataset.fid || pid($('focus').dataset.id), st = ls.get('rm-steps-' + id, []);
+    if (st[e.target.dataset.step]) { st[e.target.dataset.step].d = e.target.checked; ls.set('rm-steps-' + id, st); e.target.closest('label').classList.toggle('done', e.target.checked); if (e.target.checked) confetti(e.target); }
+  }
+});
+$('allBtn').onclick = () => { S.showAll = !S.showAll; render(); };
+$('quick').addEventListener('submit', quickSave);
+$('capBtn').onclick = openCap;
+$('capClose').onclick = () => $('capDlg').close();
+$('swClose').onclick = () => $('sweepDlg').close();
+$('sweepBtn').onclick = openSweep;
+$('sweepDlg').addEventListener('close', () => { if (SW.done) { toast(`${plural(SW.done, 'cosa sistemata', 'cose sistemate')} nel giro veloce.`, null, null, 'giro veloce'); refreshSoon(); } SW.done = 0; });
+$('sortBtn').onclick = sortDump; $('capSave').onclick = saveCap;
+$('cliClose').onclick = () => $('cliDlg').close();
+$('caddBtn').onclick = addForClient;
+$('cadd').addEventListener('keydown', e => { if (e.key === 'Enter') addForClient(); });
+$('dump').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) sortDump(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('focusMode').hidden) { closeFocus(); return; }
+  if (e.target.closest('input,textarea,select,dialog')) return;
+  if (e.key === 'n' || e.key === 'N' || e.key === '/') { e.preventDefault(); location.hash = '#adesso'; $('qIn').focus(); }
+});
+addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+
+// ---------- boot ----------
+for (const [k, o] of Object.entries(S.ov)) if (!o.until || o.until < Date.now()) delete S.ov[k];
+for (const k of SRC) { const c = ls.get('rm-cache-' + k, null); if (c?.rows) { S.raw[k] = c.rows; S.loaded[k] = true; S.at[k] = c.at; } }
+render();
+loadAll();
+setInterval(() => { if (!document.hidden) loadAll(); }, 180000);
+let lastLoad = Date.now();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastLoad > 30000) { lastLoad = Date.now(); loadAll(); } });
+addEventListener('online', loadAll);
+{
+  const fs = ls.get('rm-focus', null);
+  if (fs && fs.end > Date.now() - 5 * 60000) { F.id = fs.id; F.end = fs.end; F.len = fs.len; const wait = setInterval(() => { if (S.loaded.tasks) { clearInterval(wait); if (T(F.id)) { $('focusMode').hidden = false; renderFocusMode(); tick(); F.timer = setInterval(tick, 1000); } } }, 300); }
+}
+}
+</script>
+</body>
+</html>
