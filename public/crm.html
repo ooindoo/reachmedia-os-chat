@@ -563,15 +563,18 @@ const cliNames = t => { const m = cliMap(); return t.cl.map(i => m[i]?.name).fil
 // client's mails (from "Email" in the client card), in the mailbox another task of that client points to.
 function mailOf(t) {
   const gm = safeUrl(t.gmail);
-  if (gm) return { url: gm, exact: true };
+  if (gm) return { url: gmailUrl(gm), exact: true };
   const m = cliMap();
   const terms = t.cl.map(i => m[i]).filter(Boolean).flatMap(c => String(c.email || '').split(/[\s,;]+/))
     .map(x => x.replace(/^@/, '').trim()).filter(x => /^([\w.+-]+@)?[\w-]+(\.[\w-]+)+$/.test(x));
   if (!terms.length) return null;
   const box = tasks().filter(x => x.gmail && x.cl.some(i => t.cl.includes(i)))
-    .map(x => (String(x.gmail).match(/\/mail\/u\/([\w.+-]+(?:@[\w.-]+)?)\//) || [])[1]).find(Boolean) || '0';
-  return { url: `https://mail.google.com/mail/u/${box}/#search/${encodeURIComponent('from:(' + terms.join(' OR ') + ')')}`, exact: false };
+    .map(x => (String(x.gmail).match(/\/mail\/u\/([\w.+-]+@[\w.-]+)\//) || [])[1]).find(Boolean);
+  return { url: gmailUrl(`https://mail.google.com/mail/u/${box || 0}/#search/${encodeURIComponent('from:(' + terms.join(' OR ') + ')')}`), exact: false };
 }
+// ".../mail/u/name@gmail.com/#..." shows Gmail's "Temporary Error (404)" when that account is not signed in
+// in the browser; "?authuser=" opens it when it is, and asks to sign in to it when it is not.
+const gmailUrl = u => u.replace(/^https:\/\/mail\.google\.com\/mail\/u\/([\w.+-]+@[\w.-]+)\/(#.*)?$/, (_, e, h) => `https://mail.google.com/mail/u/?authuser=${encodeURIComponent(e)}${h || ''}`);
 
 // ---------- daily progress & streak ----------
 const doneKey = () => 'rm-done-' + keyOf(today());
@@ -1328,7 +1331,7 @@ let lastLoad = Date.now();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastLoad > 30000) { lastLoad = Date.now(); loadAll(); checkBuild(); } });
 // The page tells itself apart by BUILD (change it on every edit of this file). An open tab or the
 // home-screen icon can keep an old copy for days: when a newer one is online, reload, unless a panel is open.
-const BUILD = '2026-12-22d';
+const BUILD = '2026-12-22e';
 let lastBuildCheck = 0;
 async function checkBuild() {
   if (Date.now() - lastBuildCheck < 60000) return; lastBuildCheck = Date.now();
