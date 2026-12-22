@@ -8,8 +8,10 @@
  * array of page URLs. Page URLs are always https://www.notion.so/<32 hex>, so
  * the page can read the ID back without a title in the way.
  *
- * Writes accept the same flat shape and only the properties in WRITABLE, and
- * only on pages of these three data sources.
+ * Writes accept the same flat shape, on pages of these three data sources
+ * only, and only on properties a person can edit in Notion too (EDITABLE):
+ * formulas, rollups, created/edited times, files and people stay read only.
+ * Deleting moves the page to Notion's trash, from where it can be restored.
  */
 import { Client } from "@notionhq/client";
 import { CLIENTI_DATA_SOURCE_ID, TASK_DATA_SOURCE_ID } from "./bot/config";
@@ -24,13 +26,11 @@ export const SOURCES = {
 } as const;
 export type SourceKey = keyof typeof SOURCES;
 
-/** What the page may change: the CRM's own actions, nothing else. */
-const WRITABLE: Record<string, Set<string>> = {
-  [TASK_DATA_SOURCE_ID]: new Set(["Task", "Stato", "Deadline", "Priorità", "Cliente", "Note"]),
-  [FATTURE_DATA_SOURCE_ID]: new Set([
-    "Descrizione", "Cliente", "Importo lordo", "Anno", "Mese", "Stato pagamento", "Tipo documento",
-  ]),
-};
+/** Property types the CRM may write. */
+const EDITABLE = new Set([
+  "title", "rich_text", "number", "select", "status", "multi_select",
+  "date", "url", "email", "phone_number", "checkbox", "relation",
+]);
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = Record<string, any>;
@@ -53,16 +53,30 @@ const sameDs = (a: string, b: string) => hex(a) === hex(b);
 
 // ── Schema ────────────────────────────────────────────────────────────────────
 
-const schemas = new Map<string, { at: number; types: Record<string, string> }>();
+export interface PropInfo { type: string; options?: string[] }
+const schemas = new Map<string, { at: number; props: Record<string, PropInfo> }>();
 
-async function schemaOf(ds: string): Promise<Record<string, string>> {
+async function propsOf(ds: string): Promise<Record<string, PropInfo>> {
   const hit = schemas.get(ds);
-  if (hit && Date.now() - hit.at < 10 * 60_000) return hit.types;
+  if (hit && Date.now() - hit.at < 10 * 60_000) return hit.props;
   const res = (await notion().dataSources.retrieve({ data_source_id: ds })) as Any;
-  const types: Record<string, string> = {};
-  for (const [name, p] of Object.entries(res.properties ?? {})) types[name] = (p as Any).type;
-  schemas.set(ds, { at: Date.now(), types });
-  return types;
+  const props: Record<string, PropInfo> = {};
+  for (const [name, p] of Object.entries(res.properties ?? {}) as [string, Any][]) {
+    const opts = p[p.type]?.options as Any[] | undefined;
+    props[name] = { type: p.type, ...(Array.isArray(opts) ? { options: opts.map((o) => String(o.name)) } : {}) };
+  }
+  schemas.set(ds, { at: Date.now(), props });
+  return props;
+}
+async function schemaOf(ds: string): Promise<Record<string, string>> {
+  return Object.fromEntries(Object.entries(await propsOf(ds)).map(([n, p]) => [n, p.type]));
+}
+const editableOf = (types: Record<string, string>) =>
+  new Set(Object.keys(types).filter((n) => EDITABLE.has(types[n])));
+
+/** Properties of one source with their type and, for menus, the choices (for the page's forms). */
+export async function schemaFor(k: SourceKey): Promise<Record<string, PropInfo>> {
+  return propsOf(SOURCES[k]);
 }
 
 // ── Read ──────────────────────────────────────────────────────────────────────
@@ -141,7 +155,7 @@ function chunks(s: string) {
   return out;
 }
 
-/** Flat properties → Notion API properties, checked against the schema and WRITABLE. */
+/** Flat properties → Notion API properties, checked against the schema and the editable names. */
 export function toNotion(types: Record<string, string>, allowed: Set<string>, flat: Any): Any {
   const out: Any = {};
   const dates: Record<string, { start?: string | null; isDT?: boolean }> = {};
@@ -163,6 +177,10 @@ export function toNotion(types: Record<string, string>, allowed: Set<string>, fl
       case "select": out[key] = { select: s ? { name: s } : null }; break;
       case "status": out[key] = { status: { name: s } }; break;
       case "url": out[key] = { url: s || null }; break;
+      case "email": out[key] = { email: s || null }; break;
+      case "phone_number": out[key] = { phone_number: s || null }; break;
+      case "checkbox": out[key] = { checkbox: v === true || s === "__YES__" || s === "true" }; break;
+      case "multi_select": out[key] = { multi_select: s.split(",").map((x) => x.trim()).filter(Boolean).map((name) => ({ name })) }; break;
       case "relation": {
         const list = Array.isArray(v) ? v : s.startsWith("[") ? JSON.parse(s) : s ? [s] : [];
         out[key] = { relation: list.map((x: string) => idOf(x)).filter(Boolean).map((id: string) => ({ id: toNotionId(id) })) };
@@ -181,27 +199,33 @@ export function toNotion(types: Record<string, string>, allowed: Set<string>, fl
   return out;
 }
 
-function allowedFor(ds: string): { ds: string; allowed: Set<string> } {
-  const key = Object.keys(WRITABLE).find((d) => sameDs(d, ds));
+function sourceOf(ds: string): string {
+  const key = Object.values(SOURCES).find((d) => sameDs(d, ds));
   if (!key) throw new Error("Questa tabella non si modifica dal CRM");
-  return { ds: key, allowed: WRITABLE[key] };
+  return key;
 }
 
-export async function updatePage(pageId: string, flat: Any): Promise<FlatRow> {
+/** The page, checked to belong to one of the CRM's data sources. */
+async function ownPage(pageId: string): Promise<{ id: string; ds: string }> {
   const id = idOf(pageId);
   if (!id) throw new Error("Pagina non valida");
   const page = (await notion().pages.retrieve({ page_id: toNotionId(id) })) as Any;
-  const parent = page.parent?.data_source_id ?? "";
-  const { ds, allowed } = allowedFor(parent);
-  const properties = toNotion(await schemaOf(ds), allowed, flat);
+  return { id, ds: sourceOf(page.parent?.data_source_id ?? "") };
+}
+
+export async function updatePage(pageId: string, flat: Any): Promise<FlatRow> {
+  const { id, ds } = await ownPage(pageId);
+  const types = await schemaOf(ds);
+  const properties = toNotion(types, editableOf(types), flat);
   const res = await notion().pages.update({ page_id: toNotionId(id), properties } as Parameters<Client["pages"]["update"]>[0]);
   return flatten(res);
 }
 
 export async function createPages(dataSourceId: string, pages: { properties: Any }[]): Promise<FlatRow[]> {
-  const { ds, allowed } = allowedFor(dataSourceId);
+  const ds = sourceOf(dataSourceId);
   if (!Array.isArray(pages) || !pages.length || pages.length > 30) throw new Error("Da 1 a 30 pagine per volta");
   const types = await schemaOf(ds);
+  const allowed = editableOf(types);
   const made: FlatRow[] = [];
   for (const p of pages) {
     const properties = toNotion(types, allowed, p.properties);
@@ -210,4 +234,11 @@ export async function createPages(dataSourceId: string, pages: { properties: Any
     made.push(flatten(res));
   }
   return made;
+}
+
+/** Moves a page to Notion's trash, or back out of it (restore = true). */
+export async function trashPage(pageId: string, restore = false): Promise<FlatRow> {
+  const { id } = await ownPage(pageId);
+  const res = await notion().pages.update({ page_id: toNotionId(id), in_trash: !restore } as Parameters<Client["pages"]["update"]>[0]);
+  return flatten(res);
 }

@@ -276,6 +276,20 @@ dialog::backdrop{background:rgb(11 12 14/.35);backdrop-filter:blur(4px)}
 .cf{position:fixed;z-index:95;width:8px;height:12px;border-radius:2px;pointer-events:none;animation:cf .9s var(--ease) forwards}
 @keyframes cf{to{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.cf{display:none}}
+/* edit panel */
+.edGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+.edGrid label{display:flex;flex-direction:column;gap:6px;font:12px var(--m);color:var(--muted);min-width:0}
+.edGrid label.wide{grid-column:1/-1}
+.edGrid .field{font:16px/1.5 var(--f);color:var(--ink)}
+.edGrid textarea.field{min-height:150px;resize:vertical;font-family:var(--f)}
+.edAct{margin-top:22px}
+.edAct #edDel{margin-left:auto}
+#edDel.sure{background:var(--warn);border-color:var(--warn);color:#fff}
+.edFoot{margin:4px 0 0;text-align:right}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 28px}
+[data-a=edit][role=button],[data-a=editInv]{cursor:pointer;border-radius:8px}
+@media(hover:hover) and (pointer:fine){[data-a=edit][role=button]:hover .tt,[data-a=editInv]:hover .tt{text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}}
+@media(max-width:560px){.edGrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -331,14 +345,16 @@ dialog::backdrop{background:rgb(11 12 14/.35);backdrop-filter:blur(4px)}
   <section id="v-clienti" class="view" hidden>
     <p class="label">Clienti attivi</p>
     <h1 class="h1" style="margin-bottom:14px">Chi ti <span class="mark">aspetta</span>. <span class="dimt">Prima loro.</span></h1>
-    <p class="lead" id="cliSub" style="margin-bottom:32px">Carico i clienti…</p>
+    <p class="lead" id="cliSub" style="margin-bottom:20px">Carico i clienti…</p>
+    <div class="toolbar"><button class="btn btn-acc" type="button" data-a="newCli">+ Nuovo cliente</button></div>
     <div class="grid" id="cliGrid"></div>
     <details class="closed"><summary>clienti conclusi e in pausa ↓</summary><div class="grid" id="cliOld"></div></details>
   </section>
 
   <section id="v-soldi" class="view" hidden>
     <p class="label">Soldi</p>
-    <h1 class="h1" style="margin-bottom:32px">Quanto entra. <span class="dimt">Quanto manca.</span></h1>
+    <h1 class="h1" style="margin-bottom:20px">Quanto entra. <span class="dimt">Quanto manca.</span></h1>
+    <div class="toolbar"><button class="btn btn-acc" type="button" data-a="newInv">+ Nuova fattura</button></div>
     <div class="case">
       <div class="caseTop">
         <div><span class="ol">clienti attivi / mensile</span><h2 class="darkTitle">Entrate ricorrenti dai clienti attivi</h2></div>
@@ -358,6 +374,9 @@ dialog::backdrop{background:rgb(11 12 14/.35);backdrop-filter:blur(4px)}
       <h2 class="h2">Soldi che ti <span class="mark">devono</span>.</h2>
       <div class="kpis" id="kpis"></div>
       <div class="tile list" id="toCollect"></div>
+    </section>
+    <section class="blk">
+      <details class="closed"><summary id="allInvSum">tutte le fatture ↓</summary><div class="tile list" id="allInv" style="margin-top:16px"></div></details>
     </section>
   </section>
 </main>
@@ -404,6 +423,7 @@ dialog::backdrop{background:rgb(11 12 14/.35);backdrop-filter:blur(4px)}
     <div class="dHead"><span class="mono">scheda cliente</span><button type="button" class="x" id="cliClose" aria-label="Chiudi">×</button></div>
     <h2 class="h2" id="cliH" style="font-size:2rem;margin-top:6px">Cliente</h2>
     <div class="kv" id="cliKv"></div>
+    <div class="act" style="margin:0 0 18px"><button class="btn btn-ink btn-sm" type="button" id="cliEdit">Modifica cliente</button><button class="btn btn-ghost btn-sm" type="button" id="cliInv">+ Fattura per questo cliente</button></div>
     <p class="note" id="cliNote" hidden></p>
     <div class="addrow">
       <input class="field" id="cadd" placeholder="Nuova cosa per questo cliente" autocomplete="off">
@@ -416,10 +436,21 @@ dialog::backdrop{background:rgb(11 12 14/.35);backdrop-filter:blur(4px)}
   </div>
 </dialog>
 
+<dialog id="edDlg" aria-labelledby="edH">
+  <form class="dlg" id="edForm" autocomplete="off" novalidate>
+    <div class="dHead"><span class="mono" id="edKind">modifica</span><button type="button" class="x" id="edClose" aria-label="Chiudi">×</button></div>
+    <h2 class="h2" id="edH" style="font-size:2rem;margin:6px 0 20px;overflow-wrap:anywhere">Modifica</h2>
+    <div class="edGrid" id="edFields"></div>
+    <div class="act edAct"><button type="submit" class="btn btn-ink btn-lg" id="edSave">Salva</button><span class="msg" id="edMsg"></span><button type="button" class="btn btn-ghost btn-sm" id="edDel">Elimina</button></div>
+    <p class="edFoot"><a class="lnk" id="edNotion" href="#" target="_blank" rel="noopener">apri in Notion ↗</a></p>
+  </form>
+</dialog>
+
 <script>
 {
 const TASK_DS = 'collection://0539e885-5d4f-4e42-8cd2-21c9d91e3bb9';
 const INV_DS = 'collection://e77f5852-3535-4274-b1b2-da547b7b0885';
+const CLI_DS = 'collection://78b2a353-104d-48cb-b569-f535a0b2134e';
 const MESI = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -551,7 +582,7 @@ function rowHTML(t, opts = {}) {
   const who = opts.noClient ? '' : cliNames(t);
   return `<li class="row" data-id="${esc(t.id)}">
     <button class="chk" type="button" data-a="done" aria-label="Segna fatta: ${esc(t.title)}"></button>
-    <div class="rt"><span class="tt">${esc(t.title)}</span>
+    <div class="rt" data-a="edit" role="button" tabindex="0" aria-label="Modifica: ${esc(t.title)}"><span class="tt">${esc(t.title)}</span>
       <span class="meta">${who ? esc(who) + ' · ' : ''}<span class="${bucket(t) === 'over' ? 'late' : ''}">${esc(dueLabel(t))}</span>${urgent(t) ? ' · urgente' : ''}${waiting(t) ? ' · ti aspetta' : ''}</span></div>
     <button class="mini hs" type="button" data-a="tomorrow">Domani</button>
     <button class="mini" type="button" data-a="focus">Fai ora</button>
@@ -594,6 +625,7 @@ function renderFocus(list) {
     <div class="more">
       <button class="lnk" type="button" data-a="tomorrow">Spostala a domani</button>
       <button class="lnk" type="button" data-a="later">Più avanti…</button>
+      <button class="lnk" type="button" data-a="edit">Modifica</button>
       ${sample && !steps && !draft ? '<button class="lnk" type="button" data-a="split">Non so da dove iniziare</button>' : ''}
       ${draft && gm ? '<button class="lnk" type="button" data-a="copy">Copia e basta</button>' : ''}
       ${draft ? '<button class="lnk" type="button" data-a="start">Timer 25 min</button>' : ''}
@@ -723,7 +755,7 @@ function renderSoldi() {
   $('monthInv').innerHTML = !S.loaded.inv ? '<p class="empty">Carico le fatture…</p>' : fixed.map((c, i) => {
     const f = I.find(x => x.cl.includes(c.id) && x.mese === mese && x.anno === anno);
     const st = f ? `<span class="st ${f.stato === 'Pagata' ? 'ok' : f.stato === 'In ritardo' ? 'bad' : ''}">${esc((f.stato || 'creata').toLowerCase())}</span>` : `<button class="btn btn-acc btn-sm" type="button" data-a="mkInv" data-c="${esc(c.id)}">+ Segna da emettere</button>`;
-    return `<div class="li"><span class="key">${String.fromCharCode(65 + (i % 26))}</span><div class="rt"><span class="tt">${esc(c.name)}</span><span class="meta">${esc(c.fatt.toLowerCase())}${c.fattA ? ' · fattura a ' + esc(c.fattA) : ''}</span></div><span class="amt">${eur(c.imp)}</span>${st}</div>`;
+    return `<div class="li"><span class="key">${String.fromCharCode(65 + (i % 26))}</span><div class="rt"${f && !String(f.id).startsWith('tmp') ? ` data-a="editInv" data-i="${esc(f.id)}" role="button" tabindex="0"` : ''}><span class="tt">${esc(c.name)}</span><span class="meta">${esc(c.fatt.toLowerCase())}${c.fattA ? ' · fattura a ' + esc(c.fattA) : ''}</span></div><span class="amt">${eur(c.imp)}</span>${st}</div>`;
   }).join('') || '<p class="empty">Nessun cliente a importo fisso.</p>';
   const open = I.filter(i => ['Emessa', 'In ritardo', 'Da emettere'].includes(i.stato)).sort((a, b) => (a.em || 0) - (b.em || 0));
   const sum = s => open.filter(i => s.includes(i.stato)).reduce((a, i) => a + i.imp, 0);
@@ -733,9 +765,18 @@ function renderSoldi() {
     const who = i.cl.map(x => m[x]?.name).filter(Boolean).join(', ') || i.desc;
     const when = i.em ? 'emessa il ' + fmtD(i.em) + (i.em.getFullYear() !== now.getFullYear() ? ' ' + i.em.getFullYear() : '') : [i.mese, i.anno].filter(Boolean).join(' ').toLowerCase();
     const btn = String(i.id).startsWith('tmp') ? '' : i.stato === 'Da emettere' ? `<button class="mini" type="button" data-a="invSent" data-i="${esc(i.id)}">Emessa</button>` : `<button class="mini" type="button" data-a="invPaid" data-i="${esc(i.id)}">Pagata ✓</button>`;
-    return `<div class="li"><span class="key">${String.fromCharCode(65 + (n % 26))}</span><div class="rt"><span class="tt">${esc(who)}</span><span class="meta">${esc(i.desc)} · ${esc(when)}</span></div><span class="amt">${eur(i.imp)}</span><span class="st ${i.stato === 'In ritardo' ? 'bad' : ''}">${esc(i.stato.toLowerCase())}</span>${btn}</div>`;
+    return `<div class="li"><span class="key">${String.fromCharCode(65 + (n % 26))}</span>${invRt(i, who, when)}<span class="amt">${eur(i.imp)}</span><span class="st ${i.stato === 'In ritardo' ? 'bad' : ''}">${esc(i.stato.toLowerCase())}</span>${btn}</div>`;
   }).join('') || '<p class="empty">Tutto incassato. Bella lì.</p>';
+  const all = I.filter(i => !String(i.id).startsWith('tmp')).sort((a, b) => invTime(b) - invTime(a));
+  $('allInvSum').textContent = `tutte le fatture (${all.length}) ↓`;
+  $('allInv').innerHTML = all.map((i, n) => {
+    const who = i.cl.map(x => m[x]?.name).filter(Boolean).join(', ') || i.desc;
+    const when = i.em ? 'emessa il ' + fmtD(i.em) + ' ' + i.em.getFullYear() : [i.mese, i.anno].filter(Boolean).join(' ').toLowerCase();
+    return `<div class="li"><span class="key">${String.fromCharCode(65 + (n % 26))}</span>${invRt(i, who, when)}<span class="amt">${eur(i.imp)}</span><span class="st ${i.stato === 'Pagata' ? 'ok' : i.stato === 'In ritardo' ? 'bad' : ''}">${esc((i.stato || '–').toLowerCase())}</span></div>`;
+  }).join('') || '<p class="empty">Nessuna fattura in Notion.</p>';
 }
+const invTime = i => i.em ? i.em.getTime() : new Date(+i.anno || 0, Math.max(0, MESI.indexOf(i.mese))).getTime();
+const invRt = (i, who, when) => `<div class="rt"${String(i.id).startsWith('tmp') ? '' : ` data-a="editInv" data-i="${esc(i.id)}" role="button" tabindex="0"`}><span class="tt">${esc(who)}</span><span class="meta">${esc(i.desc)} · ${esc(when)}</span></div>`;
 
 function renderNav() {
   const T = tasks();
@@ -1043,6 +1084,140 @@ function setInv(id, stato, prev) {
   upd(id, { 'Stato pagamento': stato }).then(refreshSoon).catch(e => { clearOv(id); render(); failed(e, 'Fattura'); });
 }
 
+// ---------- edit / new / delete ----------
+// The forms list the fields to show; types and menu choices come from Notion (/api/crm/schema).
+let SCHEMA = ls.get('rm-schema', null);
+async function loadSchema() { try { SCHEMA = await api('/api/crm/schema'); ls.set('rm-schema', SCHEMA); } catch {} }
+const DS = { tasks: TASK_DS, clients: CLI_DS, inv: INV_DS };
+const FORMS = {
+  tasks: { what: 'attività', g: 'a', title: 'Task', fields: [['Task', 'Cosa', 1], ['Cliente', 'Cliente'], ['Deadline', 'Quando'], ['Priorità', 'Priorità'], ['Stato', 'Stato'], ['Note', 'Note e bozza di risposta', 1]],
+    defaults: () => ({ 'Priorità': '🟡 Media', Stato: 'Not started' }) },
+  clients: { what: 'cliente', g: 'o', title: 'Nome', fields: [['Nome', 'Nome', 1], ['Stato', 'Stato'], ['Tipo', 'Tipo'], ['Fatturazione', 'Fatturazione'], ['Importo mensile', 'Importo mensile (€)'], ['Email', 'Email'], ['Fattura a', 'Fattura a'], ['Contratto', 'Contratto'], ['Note', 'Note', 1]],
+    defaults: () => ({ Stato: 'Attivo' }) },
+  inv: { what: 'fattura', g: 'a', title: 'Descrizione', fields: [['Cliente', 'Cliente'], ['Importo lordo', 'Importo lordo (€)'], ['Descrizione', 'Descrizione', 1], ['Tipo documento', 'Tipo documento'], ['Stato pagamento', 'Stato pagamento'], ['Mese', 'Mese'], ['Anno', 'Anno'], ['Data emissione', 'Data emissione'], ['Metodo pagamento', 'Metodo pagamento']],
+    defaults: () => { const n = new Date(); return { Mese: MESI[n.getMonth()], Anno: String(n.getFullYear()), 'Stato pagamento': 'Da emettere', 'Tipo documento': '📄 Fattura' }; } }
+};
+const LBL = { 'Not started': 'Da fare', 'In progress': 'In corso', Done: 'Fatta' };
+const capFirst = s => s.charAt(0).toUpperCase() + s.slice(1);
+const curOf = (row, f) => f.type === 'date' ? String(row[`date:${f.n}:start`] || '').slice(0, 10) : row[f.n];
+let ED = null;
+function ctlHTML(f, val, i) {
+  const id = 'ed-' + i;
+  if (f.type === 'relation' && f.n === 'Cliente') {
+    const cur = rel(val)[0] || '', C = clients().slice().sort((a, b) => (a.stato !== 'Attivo') - (b.stato !== 'Attivo') || a.name.localeCompare(b.name));
+    return `<select class="field" id="${id}"><option value="">Nessun cliente</option>${C.map(c => `<option value="${esc(c.id)}" ${c.id === cur ? 'selected' : ''}>${esc(c.name)}${c.stato && c.stato !== 'Attivo' ? ' · ' + esc(c.stato.toLowerCase()) : ''}</option>`).join('')}</select>`;
+  }
+  switch (f.type) {
+    case 'select': case 'status': {
+      const o = (f.opts || []).slice(); if (val && !o.includes(val)) o.unshift(val);
+      return `<select class="field" id="${id}">${f.type === 'select' ? '<option value="">–</option>' : ''}${o.map(x => `<option value="${esc(x)}" ${x === val ? 'selected' : ''}>${esc(LBL[x] || x)}</option>`).join('')}</select>`;
+    }
+    case 'number': return `<input class="field" id="${id}" type="number" step="0.01" inputmode="decimal" value="${val == null ? '' : esc(val)}">`;
+    case 'date': return `<input class="field" id="${id}" type="date" value="${esc(val || '')}">`;
+    case 'checkbox': return `<input id="${id}" type="checkbox" ${val === '__YES__' ? 'checked' : ''} style="width:22px;height:22px">`;
+    case 'rich_text': if (f.wide) return `<textarea class="field" id="${id}">${esc(val || '')}</textarea>`;
+    // falls through
+    default: return `<input class="field" id="${id}" type="${{ email: 'email', url: 'url', phone_number: 'tel' }[f.type] || 'text'}" value="${esc(val || '')}">`;
+  }
+}
+function openEdit(k, id, pre = {}) {
+  if (!SCHEMA?.[k]) { toast('Carico i campi da Notion, riprova tra un attimo.', null, null, 'attenzione'); loadSchema(); return; }
+  const row = id ? S.raw[k].find(r => pid(r.url) === pid(id)) : null;
+  if (id && !row) { toast('Si sta ancora salvando in Notion, riprova tra un attimo.', null, null, 'attenzione'); return; }
+  const F = FORMS[k], sch = SCHEMA[k];
+  const base = row || { ...F.defaults(), ...pre };
+  ED = { k, row, fields: F.fields.filter(([n]) => sch[n]).map(([n, label, wide]) => ({ n, label, wide: !!wide, type: sch[n].type, opts: sch[n].options })) };
+  ED.fields.forEach(f => { f.orig = row ? curOf(row, f) : undefined; });
+  $('edFields').innerHTML = ED.fields.map((f, i) => `<label class="${f.wide ? 'wide' : ''}" for="ed-${i}">${esc(f.label)}${ctlHTML(f, curOf(base, f), i)}</label>`).join('');
+  $('edKind').textContent = row ? 'modifica ' + F.what : `nuov${F.g} ${F.what}`;
+  $('edH').textContent = row ? (row[F.title] || capFirst(F.what)) : capFirst(`nuov${F.g} ${F.what}`);
+  $('edSave').textContent = row ? 'Salva' : `Crea ${F.what}`; $('edSave').disabled = false;
+  $('edMsg').textContent = '';
+  const del = $('edDel'); del.hidden = !row; del.classList.remove('sure'); del.textContent = 'Elimina';
+  const u = row && safeUrl(row.url); $('edNotion').hidden = !u; if (u) $('edNotion').href = u;
+  $('edDlg').showModal();
+  setTimeout(() => { const first = $('ed-0'); if (first && !row) first.focus(); }, 30);
+}
+function readForm() {
+  const out = {}, m = cliMap(), isNew = !ED.row;
+  ED.fields.forEach((f, i) => {
+    const el = $('ed-' + i); if (!el) return;
+    if (f.type === 'relation') {
+      const v = el.value ? [m[el.value]?.url].filter(Boolean) : [];
+      if (isNew ? v.length : (rel(f.orig)[0] || '') !== el.value) out[f.n] = v;
+    } else if (f.type === 'date') {
+      if (isNew ? el.value : el.value !== (f.orig || '')) { out[`date:${f.n}:start`] = el.value || null; out[`date:${f.n}:is_datetime`] = 0; }
+    } else if (f.type === 'number') {
+      const v = el.value === '' ? null : Number(el.value);
+      if (isNew ? v != null : v !== (f.orig == null || f.orig === '' ? null : Number(f.orig))) out[f.n] = v;
+    } else if (f.type === 'checkbox') {
+      const v = el.checked ? '__YES__' : '__NO__';
+      if (isNew ? el.checked : v !== f.orig) out[f.n] = v;
+    } else {
+      const v = el.tagName === 'TEXTAREA' ? el.value.replace(/\s+$/, '') : el.value.trim();
+      if (isNew ? v : v !== String(f.orig ?? '')) out[f.n] = v;
+    }
+  });
+  return out;
+}
+async function edSave(e) {
+  e.preventDefault();
+  const { k, row } = ED, F = FORMS[k], props = readForm();
+  const ti = ED.fields.findIndex(f => f.n === F.title);
+  if (ti >= 0 && !$('ed-' + ti).value.trim()) { $('edMsg').textContent = 'Scrivi ' + (k === 'clients' ? 'il nome.' : k === 'inv' ? 'una descrizione.' : 'cosa devi fare.'); $('ed-' + ti).focus(); return; }
+  if (row && !Object.keys(props).length) { $('edDlg').close(); return; }
+  const btn = $('edSave'); btn.disabled = true; btn.textContent = 'Salvo…'; $('edMsg').textContent = '';
+  try {
+    if (row) {
+      const j = await api('/api/crm/update', { page_id: row.url, properties: props });
+      S.raw[k] = S.raw[k].map(r => r === row ? j.page : r); clearOv(row.url);
+      toast('Modifiche salvate in Notion.', null, null, 'salvato');
+    } else {
+      const j = await create(DS[k], [{ properties: props }]);
+      S.raw[k] = S.raw[k].concat(j.pages || []);
+      toast(`${capFirst(F.what)} creat${F.g} in Notion.`, null, null, 'in notion');
+    }
+    $('edDlg').close(); render(); refreshSoon();
+  } catch (err) { btn.disabled = false; btn.textContent = row ? 'Salva' : `Crea ${F.what}`; $('edMsg').textContent = 'Non salvato. ' + errMsg(err); }
+}
+async function edDelete() {
+  const b = $('edDel');
+  if (!b.classList.contains('sure')) {
+    b.classList.add('sure'); b.textContent = 'Sicuro? Elimina';
+    if (ED.k === 'clients') $('edMsg').textContent = 'Se hai solo smesso di lavorarci, metti lo Stato su concluso: resta nello storico.';
+    return;
+  }
+  const { k, row } = ED, F = FORMS[k];
+  $('edDlg').close();
+  S.raw[k] = S.raw[k].filter(r => r !== row); render();
+  try {
+    await api('/api/crm/delete', { page_id: row.url });
+    toast(`${capFirst(F.what)} eliminat${F.g}. Resta nel cestino di Notion per 30 giorni.`, 'Annulla', async () => {
+      try { await api('/api/crm/delete', { page_id: row.url, restore: true }); S.raw[k] = S.raw[k].concat([row]); render(); toast('Annullato: è di nuovo al suo posto.', null, null, 'annullato'); }
+      catch (e) { failed(e, 'Annulla'); }
+    }, 'eliminat' + F.g);
+  } catch (e) { S.raw[k] = S.raw[k].concat([row]); render(); failed(e, 'Eliminazione'); }
+}
+function preInv(cid) {
+  const c = cliMap()[cid]; if (!c) return {};
+  const n = new Date();
+  return { Cliente: JSON.stringify([c.url]), ...(c.imp ? { 'Importo lordo': c.imp } : {}), Descrizione: `${c.name} · ${MESI[n.getMonth()]} ${n.getFullYear()}` };
+}
+// New invoice: picking the client fills amount and description if they are still empty.
+$('edFields').addEventListener('change', e => {
+  if (!ED || ED.row || ED.k !== 'inv') return;
+  const ci = ED.fields.findIndex(f => f.n === 'Cliente'); if (e.target.id !== 'ed-' + ci) return;
+  const c = cliMap()[e.target.value]; if (!c) return;
+  const ii = ED.fields.findIndex(f => f.n === 'Importo lordo'), di = ED.fields.findIndex(f => f.n === 'Descrizione');
+  if (ii >= 0 && !$('ed-' + ii).value && c.imp) $('ed-' + ii).value = c.imp;
+  if (di >= 0 && !$('ed-' + di).value) { const mi = ED.fields.findIndex(f => f.n === 'Mese'), ai = ED.fields.findIndex(f => f.n === 'Anno'); $('ed-' + di).value = [c.name, '·', mi >= 0 ? $('ed-' + mi).value : '', ai >= 0 ? $('ed-' + ai).value : ''].join(' ').trim(); }
+});
+$('edForm').addEventListener('submit', edSave);
+$('edClose').onclick = () => $('edDlg').close();
+$('edDel').onclick = edDelete;
+$('cliEdit').onclick = () => S.cli && openEdit('clients', cliMap()[S.cli]?.url);
+$('cliInv').onclick = () => S.cli && openEdit('inv', null, preInv(S.cli));
+
 // ---------- events ----------
 document.addEventListener('click', e => {
   const rm = e.target.closest('[data-rm]');
@@ -1077,6 +1252,10 @@ document.addEventListener('click', e => {
     case 'swEnd': $('sweepDlg').close(); break;
     case 'swToday': case 'swTomorrow': case 'swWeek': case 'swDone': case 'swSkip': sweepStep(act, a.closest('[data-id]').dataset.id); break;
     case 'mkInv': mkInv(a.dataset.c, a); break;
+    case 'edit': if (id && !String(id).startsWith('tmp')) openEdit('tasks', id); else toast('Si sta ancora salvando in Notion, riprova tra un attimo.', null, null, 'attenzione'); break;
+    case 'editInv': openEdit('inv', a.dataset.i); break;
+    case 'newInv': openEdit('inv'); break;
+    case 'newCli': openEdit('clients'); break;
     case 'invPaid': { const i = invoices().find(x => x.id === a.dataset.i); if (i) setInv(i.id, 'Pagata', i.stato); break; }
     case 'invSent': { const i = invoices().find(x => x.id === a.dataset.i); if (i) setInv(i.id, 'Emessa', i.stato); break; }
   }
@@ -1101,6 +1280,7 @@ $('caddBtn').onclick = addForClient;
 $('cadd').addEventListener('keydown', e => { if (e.key === 'Enter') addForClient(); });
 $('dump').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) sortDump(); });
 document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button][data-a]')) { e.preventDefault(); e.target.click(); return; }
   if (e.key === 'Escape' && !$('focusMode').hidden) { closeFocus(); return; }
   if (e.target.closest('input,textarea,select,dialog')) return;
   if (e.key === 'n' || e.key === 'N' || e.key === '/') { e.preventDefault(); location.hash = '#adesso'; $('qIn').focus(); }
@@ -1112,6 +1292,7 @@ for (const [k, o] of Object.entries(S.ov)) if (!o.until || o.until < Date.now())
 for (const k of SRC) { const c = ls.get('rm-cache-' + k, null); if (c?.rows) { S.raw[k] = c.rows; S.loaded[k] = true; S.at[k] = c.at; } }
 render();
 loadAll();
+loadSchema();
 setInterval(() => { if (!document.hidden) loadAll(); }, 180000);
 let lastLoad = Date.now();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastLoad > 30000) { lastLoad = Date.now(); loadAll(); } });
