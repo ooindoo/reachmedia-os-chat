@@ -59,7 +59,7 @@ test("emailSection: escaped, valid, max 5 lines + 'e altre N'", () => {
   assert.ok(lines[1].includes("Shirò Pagani &amp; Co (Anna &lt;Rossi&gt;)"));
   assert.ok(lines[1].includes("prezzi &quot;A&amp;B&quot; &lt; 100€ &gt; ok?"));
   assert.ok(lines[1].includes("da 3 ore"));
-  assert.ok(lines[1].includes(`<a href="https://mail.google.com/mail/u/arditnwork@gmail.com/#all/18c2f0a1b2c3d4e5">apri bozza</a>`));
+  assert.ok(lines[1].includes(`<a href="https://mail.google.com/mail/u/?authuser=arditnwork%40gmail.com#all/18c2f0a1b2c3d4e5">apri mail</a>`));
   assert.ok(lines[2].startsWith("• Luxyt: richiesta 0 · da 1 giorno · "), lines[2]);
   assert.ok(lines[2].includes(">apri mail</a>"));
 });
@@ -151,6 +151,7 @@ test("addresses, thread links, quoted text", () => {
   ]);
   assert.deepEqual(parseThreadLink(threadLink("agency", "18c2f0a1")), { mailbox: "agency", threadId: "18c2f0a1" });
   assert.equal(parseThreadLink("https://mail.google.com/mail/u/0/#inbox/18c2f0a1"), null);
+  assert.deepEqual(parseThreadLink("https://mail.google.com/mail/u/arditnwork@gmail.com/#all/18c2f0a1"), { mailbox: "arditnwork", threadId: "18c2f0a1" });
   assert.equal(stripQuoted("Ciao,\nva bene.\n\nIl giorno lun 23 nov 2026 Ardit ha scritto:\n> vecchio"), "Ciao,\nva bene.");
 });
 

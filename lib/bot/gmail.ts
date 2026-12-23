@@ -258,16 +258,20 @@ export async function listMessageHeaders(mb: Mailbox, query: string, max = 1000)
   return out;
 }
 
-/** Opens the thread in the right Gmail account. */
+/**
+ * Opens the thread in the right Gmail account. The authuser form asks to sign
+ * in when that account is not signed in (phone, Telegram's browser), where
+ * /mail/u/<email>/ shows Gmail's "Temporary Error (404)" instead.
+ */
 export function threadLink(mb: Mailbox, threadId: string): string {
-  return `https://mail.google.com/mail/u/${MAILBOXES[mb].email}/#all/${threadId}`;
+  return `https://mail.google.com/mail/u/?authuser=${encodeURIComponent(MAILBOXES[mb].email)}#all/${threadId}`;
 }
 
-/** Reverse of threadLink: only links in that exact format, for the two mailboxes. */
+/** Reverse of threadLink, for the two mailboxes; also reads the old /mail/u/<email>/ form saved in Notion. */
 export function parseThreadLink(url: string | null | undefined): { mailbox: Mailbox; threadId: string } | null {
-  const m = (url ?? "").match(/^https:\/\/mail\.google\.com\/mail\/u\/([^/]+)\/#all\/([0-9a-f]+)$/i);
+  const m = (url ?? "").match(/^https:\/\/mail\.google\.com\/mail\/u\/(?:\?authuser=([^#&/]+)|([^/?#]+)\/)#all\/([0-9a-f]+)$/i);
   if (!m) return null;
-  const email = decodeURIComponent(m[1]).toLowerCase();
+  const email = decodeURIComponent(m[1] ?? m[2]).toLowerCase();
   const mailbox = (Object.keys(MAILBOXES) as Mailbox[]).find((k) => MAILBOXES[k].email === email);
-  return mailbox ? { mailbox, threadId: m[2] } : null;
+  return mailbox ? { mailbox, threadId: m[3] } : null;
 }
