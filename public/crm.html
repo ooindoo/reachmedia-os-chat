@@ -246,6 +246,17 @@ dialog::backdrop{background:rgb(11 12 14/.35);backdrop-filter:blur(4px)}
 .kv span{display:block;font:12px var(--m);color:var(--dim)}
 .kv b{font-weight:500;overflow-wrap:anywhere}
 .note{background:#f7f8f4;border-radius:12px;padding:12px 14px;white-space:pre-line;color:var(--muted);margin:0 0 18px}
+.note.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;padding-bottom:0;border-bottom:12px solid #f7f8f4}
+.moreBtn{display:block;width:100%;margin-top:8px;border:1px dashed var(--line2);background:transparent;color:var(--muted);font:500 13px var(--f);height:38px;border-radius:10px;cursor:pointer}
+.moreBtn:hover{color:var(--ink);border-color:var(--ink)}
+.bars .moreBtn{color:#c9ccc0;border-color:#4a4d45}
+.bars .moreBtn:hover{color:#fff;border-color:#fff}
+li.moreLi{list-style:none}
+.grid>.moreBtn,.bars>.moreBtn{grid-column:1/-1}
+.kv .wide{grid-column:1/-1}
+.kv .mails{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;padding:0;background:none;border-radius:0}
+.kv .mails i{font-style:normal;font-size:14px;background:#fff;border:1px solid var(--line2);border-radius:999px;padding:3px 10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kv .mails button{font:500 13px var(--f);background:transparent;border:1px dashed var(--line2);border-radius:999px;padding:3px 10px;color:var(--muted);cursor:pointer}
 .addrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,160px) auto;gap:8px}
 @media(max-width:560px){.addrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.addrow .btn{grid-column:1/-1}}
 /* sweep cards */
@@ -428,7 +439,7 @@ dialog::backdrop{background:rgb(11 12 14/.35);backdrop-filter:blur(4px)}
     <h2 class="h2" id="cliH" style="font-size:2rem;margin-top:6px">Cliente</h2>
     <div class="kv" id="cliKv"></div>
     <div class="act" style="margin:0 0 18px"><button class="btn btn-ink btn-sm" type="button" id="cliEdit">Modifica cliente</button><button class="btn btn-ghost btn-sm" type="button" id="cliInv">+ Fattura per questo cliente</button></div>
-    <p class="note" id="cliNote" hidden></p>
+    <p class="note" id="cliNote" data-a="more" hidden></p>
     <div class="addrow">
       <input class="field" id="cadd" placeholder="Nuova cosa per questo cliente" autocomplete="off">
       <input class="field" id="caddd" type="date" aria-label="Data">
@@ -495,8 +506,15 @@ function quickDate(s) {
 const S = {
   raw: { tasks: [], clients: [], inv: [] }, loaded: {}, err: {}, at: {},
   ov: ls.get('rm-ov', {}), mode: ls.get('rm-mode', 'work'), skip: new Set(), pin: null,
-  cli: null, tmp: [], tmpInv: [], showAll: false
+  cli: null, tmp: [], tmpInv: [], showAll: false, more: {}
 };
+// Long lists show the first n and a "Mostra altre" button; S.more remembers which ones are open.
+function capped(key, items, n, render, li) {
+  const open = !!S.more[key], html = (open ? items : items.slice(0, n)).map(render).join('');
+  if (items.length <= n) return html;
+  const btn = `<button class="moreBtn" type="button" data-a="more" data-k="${esc(key)}">${open ? 'Mostra meno' : 'Mostra altre ' + (items.length - n)}</button>`;
+  return html + (li ? `<li class="moreLi">${btn}</li>` : btn);
+}
 const sample = { json: prompt => api('/api/crm/ai', { prompt }).then(j => j.data) };
 function setOv(id, patch) { S.ov[id] = { ...(S.ov[id] || {}), ...patch, until: Date.now() + 180000 }; ls.set('rm-ov', S.ov); }
 function clearOv(id) { delete S.ov[id]; ls.set('rm-ov', S.ov); }
@@ -504,7 +522,7 @@ function clearOv(id) { delete S.ov[id]; ls.set('rm-ov', S.ov); }
 function clients() {
   return S.raw.clients.map(r => ({
     id: pid(r.url), url: r.url, name: r.Nome || '(senza nome)', stato: r.Stato || '', tipo: r.Tipo || '',
-    fatt: r.Fatturazione || '', imp: +r['Importo mensile'] || 0, note: r.Note || '', email: r.Email || '',
+    fatt: r.Fatturazione || '', imp: +r['Importo mensile'] || 0, valore: +r['Valore progetto'] || 0, note: r.Note || '', email: r.Email || '',
     contratto: r.Contratto || '', fattA: r['Fattura a'] || ''
   }));
 }
@@ -707,7 +725,7 @@ function renderAll(all) {
   const by = k => rest.filter(t => bucket(t) === k);
   const G = [['over', 'Rimaste indietro', 'warm'], ['today', 'Oggi', 'acc'], ['week', 'Prossimi 7 giorni', ''], ['none', 'Senza data', ''], ['later', 'Più avanti', '']];
   $('groups').innerHTML = G.map(([k, name, cls]) => { const L = by(k); if (!L.length) return '';
-    return `<div class="tile grp"><h4><span class="kind ${cls}">${L.length}</span>${name}</h4><ul class="rows">${L.map(t => rowHTML(t, { noClient: S.mode === 'life' })).join('')}</ul></div>`; }).join('') || '<p class="empty">Nient\'altro. Solo quella in cima.</p>';
+    return `<div class="tile grp"><h4><span class="kind ${cls}">${L.length}</span>${name}</h4><ul class="rows">${capped('g-' + k, L, 5, t => rowHTML(t, { noClient: S.mode === 'life' }), 1)}</ul></div>`; }).join('') || '<p class="empty">Nient\'altro. Solo quella in cima.</p>';
 }
 function renderAdesso() {
   const all = tasks().filter(inMode).sort(cmp);
@@ -734,7 +752,7 @@ function renderClienti() {
   const old = C.filter(c => c.stato !== 'Attivo').map(c => ({ c, s: cliStats(c, T) }));
   const w = act.filter(x => x.s.wait).length;
   $('cliSub').textContent = S.loaded.clients ? `${act.length} clienti attivi. Il numero grande sono le cose aperte${w ? `; ${w === 1 ? '1 cliente aspetta' : w + ' clienti aspettano'} una tua risposta e ${w === 1 ? 'sta' : 'stanno'} in cima.` : '.'}` : 'Carico i clienti…';
-  $('cliGrid').innerHTML = act.map(x => cardHTML(x.c, x.s)).join('') || (S.loaded.clients ? '<p class="empty">Nessun cliente attivo.</p>' : '');
+  $('cliGrid').innerHTML = capped('cliGrid', act, 9, x => cardHTML(x.c, x.s)) || (S.loaded.clients ? '<p class="empty">Nessun cliente attivo.</p>' : '');
   $('cliOld').innerHTML = old.map(x => cardHTML(x.c, x.s)).join('') || '<p class="empty">Nessuno.</p>';
   if (S.cli && $('cliDlg').open) fillClient(S.cli);
 }
@@ -742,10 +760,14 @@ function fillClient(id) {
   const c = cliMap()[id]; if (!c) return;
   const s = cliStats(c, tasks());
   $('cliH').textContent = c.name;
-  const kv = [['stato', c.stato], ['tipo', c.tipo], ['fatturazione', c.fatt], ['importo mensile', c.imp ? eur(c.imp) : ''], ['contratto', c.contratto], ['fattura a', c.fattA], ['email', c.email]].filter(x => x[1]);
-  $('cliKv').innerHTML = kv.map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('');
-  $('cliNote').hidden = !c.note; $('cliNote').textContent = c.note;
-  $('cliTasks').innerHTML = s.L.sort(cmp).map(t => rowHTML(t, { noClient: true })).join('') || '<li class="empty">Niente di aperto per questo cliente.</li>';
+  const kv = [['stato', c.stato], ['tipo', c.tipo], ['fatturazione', c.fatt], ['importo mensile', c.imp ? eur(c.imp) : ''], ['valore progetto', c.valore ? eur(c.valore) : ''], ['contratto', c.contratto], ['fattura a', c.fattA]].filter(x => x[1]);
+  const mails = String(c.email || '').split(/[\s,;]+/).filter(Boolean), mk = 'mail-' + id;
+  $('cliKv').innerHTML = kv.map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')
+    + (mails.length ? `<div class="wide"><span>email</span><div class="mails">${(S.more[mk] ? mails : mails.slice(0, 3)).map(x => `<i title="${esc(x)}">${esc(x)}</i>`).join('')}${mails.length > 3 ? `<button type="button" data-a="more" data-k="${esc(mk)}">${S.more[mk] ? 'meno' : '+' + (mails.length - 3) + ' altre'}</button>` : ''}</div></div>` : '');
+  const nk = 'note-' + id, longNote = String(c.note || '').length > 180 || String(c.note || '').split('\n').length > 3;
+  $('cliNote').hidden = !c.note; $('cliNote').textContent = c.note; $('cliNote').classList.toggle('clamp', longNote && !S.more[nk]);
+  $('cliNote').dataset.k = nk; $('cliNote').title = longNote ? (S.more[nk] ? 'Clicca per accorciare' : 'Clicca per leggere tutto') : '';
+  $('cliTasks').innerHTML = capped('cli-' + id, s.L.sort(cmp), 5, t => rowHTML(t, { noClient: true }), 1) || '<li class="empty">Niente di aperto per questo cliente.</li>';
   const u = safeUrl(c.url); $('cliNotion').hidden = !u; if (u) $('cliNotion').href = u;
 }
 
@@ -766,7 +788,7 @@ function renderSoldi() {
   const paying = C.filter(c => c.imp > 0).sort((a, b) => b.imp - a.imp);
   const tot = paying.reduce((s, c) => s + c.imp, 0), max = paying[0]?.imp || 1;
   $('mrr').textContent = S.loaded.clients ? eur(tot) : '–';
-  $('mrrBars').innerHTML = paying.map(c => `<div class="br"><span>${esc(c.name)}</span><span class="tr"><span class="fl" style="width:${(c.imp / max * 100).toFixed(1)}%"></span></span><em>${eur(c.imp)}</em></div>`).join('');
+  $('mrrBars').innerHTML = capped('mrr', paying, 6, c => `<div class="br"><span>${esc(c.name)}</span><span class="tr"><span class="fl" style="width:${(c.imp / max * 100).toFixed(1)}%"></span></span><em>${eur(c.imp)}</em></div>`);
   $('caseF').innerHTML = S.loaded.clients ? [[eur(tot * .65), 'netto stimato dopo il 35%'], [String(paying.length), 'clienti che pagano'], [eur(paying.length ? tot / paying.length : 0), 'media per cliente']].map(([v, k]) => `<div><strong>${v}</strong><span class="monoDark">${k}</span></div>`).join('') : '';
   const now = new Date(), mese = MESI[now.getMonth()], anno = String(now.getFullYear());
   $('monthLabel').textContent = `Fatture di ${mese.toLowerCase()}`;
@@ -782,19 +804,19 @@ function renderSoldi() {
   const sum = s => open.filter(i => s.includes(i.stato)).reduce((a, i) => a + i.imp, 0);
   const toGet = sum(['Emessa', 'In ritardo']);
   $('kpis').innerHTML = S.loaded.inv ? [[eur(toGet), 'Fatturato, non ancora pagato', 'emesse o in ritardo'], [eur(toGet * .35), 'Da tenere per le tasse', 'il 35% di quello sopra'], [eur(sum(['Da emettere'])), 'Ancora da emettere', 'fatture da fare']].map(([v, k, s]) => `<div class="tile kpi"><strong>${v}</strong><b>${k}</b><br><span class="mono">${s}</span></div>`).join('') : '';
-  $('toCollect').innerHTML = !S.loaded.inv ? '<p class="empty">Carico le fatture…</p>' : open.map((i, n) => {
+  $('toCollect').innerHTML = !S.loaded.inv ? '<p class="empty">Carico le fatture…</p>' : capped('toCollect', open, 6, (i, n) => {
     const who = i.cl.map(x => m[x]?.name).filter(Boolean).join(', ') || i.desc;
     const when = i.em ? 'emessa il ' + fmtD(i.em) + (i.em.getFullYear() !== now.getFullYear() ? ' ' + i.em.getFullYear() : '') : [i.mese, i.anno].filter(Boolean).join(' ').toLowerCase();
     const btn = String(i.id).startsWith('tmp') ? '' : i.stato === 'Da emettere' ? `<button class="mini" type="button" data-a="invSent" data-i="${esc(i.id)}">Emessa</button>` : `<button class="mini" type="button" data-a="invPaid" data-i="${esc(i.id)}">Pagata ✓</button>`;
     return `<div class="li"><span class="key">${String.fromCharCode(65 + (n % 26))}</span>${invRt(i, who, when)}<span class="amt">${eur(i.imp)}</span><span class="st ${i.stato === 'In ritardo' ? 'bad' : ''}">${esc(i.stato.toLowerCase())}</span>${btn}</div>`;
-  }).join('') || '<p class="empty">Tutto incassato. Bella lì.</p>';
+  }) || '<p class="empty">Tutto incassato. Bella lì.</p>';
   const all = I.filter(i => !String(i.id).startsWith('tmp')).sort((a, b) => invTime(b) - invTime(a));
   $('allInvSum').textContent = `tutte le fatture (${all.length}) ↓`;
-  $('allInv').innerHTML = all.map((i, n) => {
+  $('allInv').innerHTML = capped('allInv', all, 10, (i, n) => {
     const who = i.cl.map(x => m[x]?.name).filter(Boolean).join(', ') || i.desc;
     const when = i.em ? 'emessa il ' + fmtD(i.em) + ' ' + i.em.getFullYear() : [i.mese, i.anno].filter(Boolean).join(' ').toLowerCase();
     return `<div class="li"><span class="key">${String.fromCharCode(65 + (n % 26))}</span>${invRt(i, who, when)}<span class="amt">${eur(i.imp)}</span><span class="st ${i.stato === 'Pagata' ? 'ok' : i.stato === 'In ritardo' ? 'bad' : ''}">${esc((i.stato || '–').toLowerCase())}</span></div>`;
-  }).join('') || '<p class="empty">Nessuna fattura in Notion.</p>';
+  }) || '<p class="empty">Nessuna fattura in Notion.</p>';
 }
 const invTime = i => i.em ? i.em.getTime() : new Date(+i.anno || 0, Math.max(0, MESI.indexOf(i.mese))).getTime();
 const invRt = (i, who, when) => `<div class="rt"${String(i.id).startsWith('tmp') ? '' : ` data-a="editInv" data-i="${esc(i.id)}" role="button" tabindex="0"`}><span class="tt">${esc(who)}</span><span class="meta">${esc(i.desc)} · ${esc(when)}</span></div>`;
@@ -1261,6 +1283,7 @@ document.addEventListener('click', e => {
   const id = row ? row.dataset.id : $('focus').dataset.id;
   const t = id && T(id);
   switch (act) {
+    case 'more': if (!a.dataset.k || (a.id === 'cliNote' && !a.title)) break; S.more[a.dataset.k] = !S.more[a.dataset.k]; render(); if (S.cli && $('cliDlg').open) fillClient(S.cli); break;
     case 'done': done(id, a); break;
     case 'tomorrow': moveTo(id, addDays(today(), 1)).catch(() => {}); break;
     case 'monday': moveTo(id, nextMonday()).catch(() => {}); break;
@@ -1331,7 +1354,7 @@ let lastLoad = Date.now();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastLoad > 30000) { lastLoad = Date.now(); loadAll(); checkBuild(); } });
 // The page tells itself apart by BUILD (change it on every edit of this file). An open tab or the
 // home-screen icon can keep an old copy for days: when a newer one is online, reload, unless a panel is open.
-const BUILD = '2026-12-24a';
+const BUILD = '2026-12-24b';
 let lastBuildCheck = 0;
 async function checkBuild() {
   if (Date.now() - lastBuildCheck < 60000) return; lastBuildCheck = Date.now();
