@@ -1124,7 +1124,7 @@ const DS = { tasks: TASK_DS, clients: CLI_DS, inv: INV_DS };
 const FORMS = {
   tasks: { what: 'attività', g: 'a', title: 'Task', fields: [['Task', 'Cosa', 1], ['Cliente', 'Cliente'], ['Deadline', 'Quando'], ['Priorità', 'Priorità'], ['Stato', 'Stato'], ['Note', 'Note e bozza di risposta', 1]],
     defaults: () => ({ 'Priorità': '🟡 Media', Stato: 'Not started' }) },
-  clients: { what: 'cliente', g: 'o', title: 'Nome', fields: [['Nome', 'Nome', 1], ['Stato', 'Stato'], ['Tipo', 'Tipo'], ['Fatturazione', 'Fatturazione'], ['Importo mensile', 'Importo mensile (€)'], ['Email', 'Email'], ['Fattura a', 'Fattura a'], ['Contratto', 'Contratto'], ['Note', 'Note', 1]],
+  clients: { what: 'cliente', g: 'o', title: 'Nome', fields: [['Nome', 'Nome', 1], ['Stato', 'Stato'], ['Tipo', 'Tipo'], ['Fatturazione', 'Fatturazione'], ['Importo mensile', 'Importo mensile (€)'], ['Email', 'Email'], ['Fattura a', 'Fattura a'], ['Contratto', 'Contratto'], ['Valore progetto', 'Valore progetto (€, una tantum)'], ['Note', 'Note', 1]],
     defaults: () => ({ Stato: 'Attivo' }) },
   inv: { what: 'fattura', g: 'a', title: 'Descrizione', fields: [['Cliente', 'Cliente'], ['Importo lordo', 'Importo lordo (€)'], ['Descrizione', 'Descrizione', 1], ['Tipo documento', 'Tipo documento'], ['Stato pagamento', 'Stato pagamento'], ['Mese', 'Mese'], ['Anno', 'Anno'], ['Data emissione', 'Data emissione'], ['Metodo pagamento', 'Metodo pagamento']],
     defaults: () => { const n = new Date(); return { Mese: MESI[n.getMonth()], Anno: String(n.getFullYear()), 'Stato pagamento': 'Da emettere', 'Tipo documento': '📄 Fattura' }; } }
@@ -1331,7 +1331,7 @@ let lastLoad = Date.now();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastLoad > 30000) { lastLoad = Date.now(); loadAll(); checkBuild(); } });
 // The page tells itself apart by BUILD (change it on every edit of this file). An open tab or the
 // home-screen icon can keep an old copy for days: when a newer one is online, reload, unless a panel is open.
-const BUILD = '2026-12-23a';
+const BUILD = '2026-12-24a';
 let lastBuildCheck = 0;
 async function checkBuild() {
   if (Date.now() - lastBuildCheck < 60000) return; lastBuildCheck = Date.now();
