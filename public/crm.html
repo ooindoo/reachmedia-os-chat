@@ -74,8 +74,8 @@ select.field{appearance:none;-webkit-appearance:none;padding-right:2.75rem;curso
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23707070' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 
 /* header (site SiteHeader) */
-.navWrap{position:sticky;top:0;z-index:50;padding:12px 24px 0}
-@media(max-width:600px){.navWrap{padding:10px 10px 0}}
+.navWrap{position:sticky;top:0;z-index:50;padding:12px 24px 0;background:linear-gradient(var(--bg) 12px,transparent 12px)}
+@media(max-width:600px){.navWrap{padding:10px 10px 0;background:linear-gradient(var(--bg) 10px,transparent 10px)}}
 .nav{max-width:1152px;margin:0 auto;border-radius:17px}
 .navBar{display:flex;align-items:center;gap:16px;padding:7px 7px 7px 18px}
 .logo{display:inline-flex;align-items:center;gap:8px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
@@ -156,6 +156,10 @@ main.wrap{padding-top:22px;padding-bottom:120px}
 @keyframes dash{to{background-position:0 8px}}
 .node{position:relative;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:var(--shadow);animation:enter .6s var(--ease) both;animation-delay:calc(var(--i)*90ms)}
 @keyframes enter{from{opacity:0;transform:translateY(8px)}}
+.flow.seen .node{animation:none}
+/* a long task title would fill the whole phone screen and push the buttons away */
+.h1.mid{font-size:clamp(2rem,4.2vw,3.5rem)}
+.h1.long{font-size:clamp(1.55rem,3.2vw,2.5rem);letter-spacing:-.03em;line-height:1.12}
 .node::before{content:"";position:absolute;left:-27px;top:20px;width:10px;height:10px;border-radius:50%;border:2px solid var(--ink);background:var(--bg)}
 .node.first::before{background:var(--acc)}
 .nTitle{margin:6px 0 2px;font-weight:600;letter-spacing:-.015em;line-height:1.3;overflow-wrap:anywhere}
@@ -227,7 +231,13 @@ details.closed .grid{margin-top:10px;opacity:.65}
 .kpi b{font-weight:600}
 
 /* dialogs (site quiz card) */
-dialog{border:1px solid var(--line);border-radius:22px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:#fff;color:var(--ink);box-shadow:0 40px 80px -24px rgb(11 12 14/.4)}
+dialog{border:1px solid var(--line);border-radius:22px;padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:#fff;color:var(--ink);box-shadow:0 40px 80px -24px rgb(11 12 14/.4);overscroll-behavior:contain}
+/* a panel open: the page behind stays still (phones scrolled it once the panel reached its end) */
+html{scrollbar-gutter:stable}
+html:has(dialog[open]),html:has(.focus:not([hidden])){overflow:hidden}
+/* the gutter stays: with a classic scrollbar (Windows, Mac with a mouse) the page and header would get wider when a panel opens */
+.dlg:focus{outline:none}
+@media(max-width:600px){dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:18px}}
 dialog::backdrop{background:rgb(11 12 14/.35);backdrop-filter:blur(4px)}
 .dlg{padding:clamp(20px,4vw,32px)}
 .dHead{display:flex;justify-content:space-between;align-items:center}
@@ -241,7 +251,7 @@ dialog::backdrop{background:rgb(11 12 14/.35);backdrop-filter:blur(4px)}
 .caplist .key{height:46px}
 .caplist .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,160px);gap:8px;grid-column:2/-1}
 @media(max-width:520px){.caplist .two{grid-template-columns:minmax(0,1fr)}}
-.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:8px;margin:18px 0}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr));gap:8px;margin:18px 0}
 .kv div{background:#f7f8f4;border-radius:12px;padding:10px 12px}
 .kv span{display:block;font:12px var(--m);color:var(--dim)}
 .kv b{font-weight:500;overflow-wrap:anywhere}
@@ -258,7 +268,7 @@ li.moreLi{list-style:none}
 .kv .mails i{font-style:normal;font-size:14px;background:#fff;border:1px solid var(--line2);border-radius:999px;padding:3px 10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .kv .mails button{font:500 13px var(--f);background:transparent;border:1px dashed var(--line2);border-radius:999px;padding:3px 10px;color:var(--muted);cursor:pointer}
 .addrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,160px) auto;gap:8px}
-@media(max-width:560px){.addrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.addrow .btn{grid-column:1/-1}}
+@media(max-width:560px){.addrow{grid-template-columns:minmax(0,1fr) auto}.addrow #cadd{grid-column:1/-1}}
 /* sweep cards */
 .card{border:1px solid var(--line2);border-radius:18px;padding:22px;background:#fafaf8;min-height:170px;display:flex;flex-direction:column;gap:8px}
 .card .h3{font-size:1.5rem;letter-spacing:-.03em;overflow-wrap:anywhere}
@@ -266,7 +276,7 @@ li.moreLi{list-style:none}
 .choices .btn{width:100%}
 
 /* focus mode */
-.focus{position:fixed;inset:0;z-index:80;background:#0b0c0e;color:#f3f4ef;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;text-align:center;
+.focus{position:fixed;inset:0;z-index:80;background:#0b0c0e;color:#f3f4ef;display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;overscroll-behavior:contain;padding:32px 20px;text-align:center;
  background-image:radial-gradient(rgb(243 244 239/.06) 1px,transparent 1px);background-size:24px 24px}
 .focus .mono{color:#7d828a}
 .fTime{font:500 clamp(5rem,20vw,11rem)/1 var(--m);letter-spacing:-.06em;color:var(--acc);margin:18px 0 8px;font-variant-numeric:tabular-nums}
@@ -297,7 +307,8 @@ li.moreLi{list-style:none}
 .edGrid label.wide{grid-column:1/-1}
 .edGrid .field{font:16px/1.5 var(--f);color:var(--ink)}
 .edGrid textarea.field{min-height:150px;resize:vertical;font-family:var(--f)}
-.edAct{margin-top:22px}
+/* Salva stays in view at the bottom of the panel, however long the form */
+.edAct,.stick{position:sticky;bottom:0;z-index:2;background:#fff;margin:22px 0 0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .edAct #edDel{margin-left:auto}
 #edDel.sure{background:var(--warn);border-color:var(--warn);color:#fff}
 .edFoot{margin:4px 0 0;text-align:right}
@@ -409,7 +420,7 @@ li.moreLi{list-style:none}
 </div>
 
 <dialog id="capDlg" aria-labelledby="capH">
-  <div class="dlg">
+  <div class="dlg" tabindex="-1" autofocus>
     <div class="dHead"><span class="mono" id="capStep">passo 1 / 2</span><button type="button" class="x" id="capClose" aria-label="Chiudi">×</button></div>
     <div class="prog"><i class="on"></i><i id="prog2"></i></div>
     <h2 class="h2" id="capH" style="font-size:2rem">Svuota la testa.</h2>
@@ -420,12 +431,12 @@ li.moreLi{list-style:none}
     </div>
     <div class="act"><button type="button" class="btn btn-ink" id="sortBtn">Smista <span class="arrow">→</span></button><span class="msg" id="capMsg"></span></div>
     <ol class="caplist" id="capList"></ol>
-    <div class="act" id="capSaveRow" hidden><button type="button" class="btn btn-acc btn-lg" id="capSave">Salva in Notion</button></div>
+    <div class="act stick" id="capSaveRow" hidden><button type="button" class="btn btn-acc btn-lg" id="capSave">Salva in Notion</button></div>
   </div>
 </dialog>
 
 <dialog id="sweepDlg" aria-labelledby="swH">
-  <div class="dlg">
+  <div class="dlg" tabindex="-1" autofocus>
     <div class="dHead"><span class="mono" id="swStep">1 / 1</span><button type="button" class="x" id="swClose" aria-label="Chiudi">×</button></div>
     <div class="prog" id="swProg"></div>
     <h2 class="h2" id="swH" style="font-size:1.75rem;margin-bottom:14px">Giro veloce</h2>
@@ -434,7 +445,7 @@ li.moreLi{list-style:none}
 </dialog>
 
 <dialog id="cliDlg" aria-labelledby="cliH">
-  <div class="dlg">
+  <div class="dlg" tabindex="-1" autofocus>
     <div class="dHead"><span class="mono">scheda cliente</span><button type="button" class="x" id="cliClose" aria-label="Chiudi">×</button></div>
     <h2 class="h2" id="cliH" style="font-size:2rem;margin-top:6px">Cliente</h2>
     <div class="kv" id="cliKv"></div>
@@ -452,7 +463,7 @@ li.moreLi{list-style:none}
 </dialog>
 
 <dialog id="edDlg" aria-labelledby="edH">
-  <form class="dlg" id="edForm" autocomplete="off" novalidate>
+  <form class="dlg" tabindex="-1" autofocus id="edForm" autocomplete="off" novalidate>
     <div class="dHead"><span class="mono" id="edKind">modifica</span><button type="button" class="x" id="edClose" aria-label="Chiudi">×</button></div>
     <h2 class="h2" id="edH" style="font-size:2rem;margin:6px 0 20px;overflow-wrap:anywhere">Modifica</h2>
     <div class="edGrid" id="edFields"></div>
@@ -649,7 +660,7 @@ function renderFocus(list) {
   const mo = mailOf(t), gm = mo ? mo.url : '', nu = safeUrl(t.id), draft = draftOf(t), wt = waiting(t);
   el.dataset.id = t.id;
   setHTML(el, eyebrow + `
-    <h1 class="h1">${esc(t.title)}</h1>
+    <h1 class="h1 ${t.title.length > 70 ? 'long' : t.title.length > 38 ? 'mid' : ''}">${esc(t.title)}</h1>
     <p class="why">${whyLine(t)}</p>
     ${draft ? `<div class="draft"><div class="draftHead"><span class="label">Bozza di risposta</span><span class="mono">${todoCount(draft) ? plural(todoCount(draft), 'parte da completare', 'parti da completare') : 'pronta'}</span></div><p class="draftTxt">${draftHTML(draft)}</p></div>` : ''}
     ${steps ? `<ul class="steps">${steps.map((s, i) => `<li><label class="${s.d ? 'done' : ''}"><input type="checkbox" data-step="${i}" ${s.d ? 'checked' : ''}><span>${esc(s.t)}</span></label></li>`).join('')}</ul>` : ''}
@@ -696,7 +707,7 @@ function lostItems(allTasks) {
   if (w.length > 2) items.push({ kind: ['RISPOSTE', 'warm'], title: `Altre ${w.length - 2} risposte in attesa`, sub: 'clienti che ti hanno scritto', btn: ['Vedi clienti', 'goCli'] });
   if (S.mode === 'work' && S.loaded.inv && S.loaded.clients) {
     const miss = missingInvoices();
-    if (miss.length) items.push({ kind: ['FATTURE', 'acc'], title: `${plural(miss.length, 'fattura', 'fatture')} di ${MESI[new Date().getMonth()].toLowerCase()} da segnare`, sub: miss.map(c => c.name).join(', '), btn: ['Vai ai soldi', 'goSoldi'] });
+    if (miss.length) items.push({ kind: ['FATTURE', 'acc'], title: `${plural(miss.length, 'fattura', 'fatture')} di ${MESI[new Date().getMonth()].toLowerCase()} da segnare`, sub: miss.slice(0, 3).map(c => c.name).join(', ') + (miss.length > 3 ? ` e altri ${miss.length - 3}` : ''), btn: ['Vai ai soldi', 'goSoldi'] });
   }
   const over = T.filter(t => bucket(t) === 'over' && !waiting(t)), none = T.filter(t => bucket(t) === 'none');
   if (over.length || none.length) items.push({ kind: ['DA RIPIANIFICARE', over.length ? 'warm' : ''], title: [over.length ? `${plural(over.length, 'cosa rimasta', 'cose rimaste')} indietro` : '', none.length ? `${plural(none.length, 'cosa', 'cose')} senza data` : ''].filter(Boolean).join(' e '), sub: 'ridagli un giorno, una carta alla volta', btn: ['Giro veloce', 'sweep'] });
@@ -715,6 +726,7 @@ function renderLost(all) {
       <div class="nRow"><span class="mono" style="overflow-wrap:anywhere">${esc(it.sub)}</span>${it.href ? `<a class="btn btn-ghost btn-sm" href="${esc(it.href)}" target="_blank" rel="noopener" data-a="${it.btn[1]}">${esc(it.btn[0])} <span class="arrow">↗</span></a>` : `<button class="btn btn-ghost btn-sm" type="button" data-a="${it.btn[1]}">${esc(it.btn[0])} <span class="arrow">→</span></button>`}</div>
     </li>`).join('') : '<li class="calm"><b>Non ti stai perdendo niente.</b>Nessun cliente che aspetta da giorni, niente indietro, fatture a posto.</li>';
   if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
+  if (items.length && !el.classList.contains('seen')) setTimeout(() => el.classList.add('seen'), 1500);
 }
 function renderAll(all) {
   const rest = all.filter(t => t.id !== $('focus').dataset.id);
@@ -757,7 +769,7 @@ function renderClienti() {
   if (S.cli && $('cliDlg').open) fillClient(S.cli);
 }
 function fillClient(id) {
-  const c = cliMap()[id]; if (!c) return;
+  const c = cliMap()[id]; if (!c) { if ($('cliDlg').open) $('cliDlg').close(); return; }
   const s = cliStats(c, tasks());
   $('cliH').textContent = c.name;
   const kv = [['stato', c.stato], ['tipo', c.tipo], ['fatturazione', c.fatt], ['importo mensile', c.imp ? eur(c.imp) : ''], ['valore progetto', c.valore ? eur(c.valore) : ''], ['contratto', c.contratto], ['fattura a', c.fattA]].filter(x => x[1]);
@@ -794,12 +806,13 @@ function renderSoldi() {
   $('monthLabel').textContent = `Fatture di ${mese.toLowerCase()}`;
   $('monthTitle').innerHTML = `Hai fatturato <span class="mark">${esc(mese.toLowerCase())}</span>?`;
   const I = invoices();
-  const fixed = C.filter(c => c.imp > 0 && c.fatt !== 'A ore');
-  $('monthInv').innerHTML = !S.loaded.inv ? '<p class="empty">Carico le fatture…</p>' : fixed.map((c, i) => {
+  const hasInv = c => I.some(x => x.cl.includes(c.id) && x.mese === mese && x.anno === anno);
+  const fixed = C.filter(c => c.imp > 0 && c.fatt !== 'A ore').sort((a, b) => hasInv(a) - hasInv(b));
+  $('monthInv').innerHTML = !S.loaded.inv ? '<p class="empty">Carico le fatture…</p>' : capped('monthInv', fixed, 6, (c, i) => {
     const f = I.find(x => x.cl.includes(c.id) && x.mese === mese && x.anno === anno);
     const st = f ? `<span class="st ${f.stato === 'Pagata' ? 'ok' : f.stato === 'In ritardo' ? 'bad' : ''}">${esc((f.stato || 'creata').toLowerCase())}</span>` : `<button class="btn btn-acc btn-sm" type="button" data-a="mkInv" data-c="${esc(c.id)}">+ Segna da emettere</button>`;
     return `<div class="li"><span class="key">${String.fromCharCode(65 + (i % 26))}</span><div class="rt"${f && !String(f.id).startsWith('tmp') ? ` data-a="editInv" data-i="${esc(f.id)}" role="button" tabindex="0"` : ''}><span class="tt">${esc(c.name)}</span><span class="meta">${esc(c.fatt.toLowerCase())}${c.fattA ? ' · fattura a ' + esc(c.fattA) : ''}</span></div><span class="amt">${eur(c.imp)}</span>${st}</div>`;
-  }).join('') || '<p class="empty">Nessun cliente a importo fisso.</p>';
+  }) || '<p class="empty">Nessun cliente a importo fisso.</p>';
   const open = I.filter(i => ['Emessa', 'In ritardo', 'Da emettere'].includes(i.stato)).sort((a, b) => (a.em || 0) - (b.em || 0));
   const sum = s => open.filter(i => s.includes(i.stato)).reduce((a, i) => a + i.imp, 0);
   const toGet = sum(['Emessa', 'In ritardo']);
@@ -855,7 +868,26 @@ function renderStatus() {
 
 // ---------- toast & confetti ----------
 let toastT;
+// Panels open on top of each other (cliente → modifica). The toast moves into the top one: a toast left
+// in the page would sit behind the panel, and its Annulla could not be pressed.
+const DLG = [];
+function openDlg(d) { if (!d.open) d.showModal(); const i = DLG.indexOf(d); if (i >= 0) DLG.splice(i, 1); DLG.push(d); homeToast(); }
+function homeToast() { const host = DLG[DLG.length - 1] || document.body; if ($('toast').parentNode !== host) host.append($('toast')); }
+document.querySelectorAll('dialog').forEach(d => {
+  d.addEventListener('close', () => { const i = DLG.indexOf(d); if (i >= 0) DLG.splice(i, 1); homeToast(); });
+  // A tap on the dark area outside closes the panel, unless it holds something not yet saved.
+  let downOut = false;
+  d.addEventListener('pointerdown', e => { downOut = e.target === d; });
+  d.addEventListener('click', e => {
+    if (e.target !== d || !downOut) return;
+    const r = d.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return;
+    if (d.id === 'edDlg' && (!ED?.row || Object.keys(readForm()).length)) return;
+    if (d.id === 'capDlg' && ($('dump').value.trim() || capItems.length)) return;
+    d.close();
+  });
+});
 function toast(msg, label, fn, lbl = 'fatto') {
+  homeToast();
   $('toastLbl').textContent = lbl; $('toastTxt').textContent = msg; const b = $('toastBtn');
   b.hidden = !label; b.textContent = label || ''; b.onclick = () => { $('toast').classList.remove('on'); fn && fn(); };
   $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), label ? 7000 : 3800);
@@ -988,7 +1020,7 @@ const SW = { list: [], i: 0, done: 0 };
 function openSweep() {
   SW.list = tasks().filter(inMode).filter(t => ['over', 'none'].includes(bucket(t))).sort((a, b) => (urgent(b) - urgent(a)) || (waiting(b) - waiting(a)) || ((a.due || 9e15) - (b.due || 9e15))).map(t => t.id);
   SW.i = 0; SW.done = 0;
-  drawSweep(); $('sweepDlg').showModal();
+  drawSweep(); openDlg($('sweepDlg'));
 }
 function drawSweep() {
   const n = SW.list.length;
@@ -1051,7 +1083,7 @@ async function quickSave(e) {
 
 // ---------- long capture ----------
 let capItems = [];
-function openCap() { $('capDlg').showModal(); setTimeout(() => $('dump').focus(), 30); }
+function openCap() { openDlg($('capDlg')); setTimeout(() => $('dump').focus(), 30); }
 function cliOptions(sel) { return '<option value="">Personale / nessun cliente</option>' + clients().filter(c => c.stato === 'Attivo').map(c => `<option value="${esc(c.id)}" ${c.id === sel ? 'selected' : ''}>${esc(c.name)}</option>`).join(''); }
 function drawCap() {
   $('capList').innerHTML = capItems.map((it, i) => `<li>
@@ -1189,7 +1221,7 @@ function openEdit(k, id, pre = {}) {
   $('edMsg').textContent = '';
   const del = $('edDel'); del.hidden = !row; del.classList.remove('sure'); del.textContent = 'Elimina';
   const u = row && safeUrl(row.url); $('edNotion').hidden = !u; if (u) $('edNotion').href = u;
-  $('edDlg').showModal();
+  openDlg($('edDlg'));
   setTimeout(() => { const first = $('ed-0'); if (first && !row) first.focus(); }, 30);
 }
 function readForm() {
@@ -1277,7 +1309,7 @@ document.addEventListener('click', e => {
   const rm = e.target.closest('[data-rm]');
   if (rm) { capItems = capItems.map((it, i) => ({ ...it, t: $('cap-t-' + i)?.value ?? it.t, c: $('cap-c-' + i)?.value ?? it.c, d: $('cap-d-' + i)?.value ?? it.d })); capItems.splice(+rm.dataset.rm, 1); drawCap(); return; }
   const card = e.target.closest('[data-c]:not([data-a])');
-  if (card) { S.cli = card.dataset.c; fillClient(S.cli); $('cliDlg').showModal(); return; }
+  if (card) { S.cli = card.dataset.c; fillClient(S.cli); openDlg($('cliDlg')); return; }
   const a = e.target.closest('[data-a]'); if (!a) return;
   const act = a.dataset.a, row = a.closest('[data-id]');
   const id = row ? row.dataset.id : $('focus').dataset.id;
@@ -1354,7 +1386,7 @@ let lastLoad = Date.now();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastLoad > 30000) { lastLoad = Date.now(); loadAll(); checkBuild(); } });
 // The page tells itself apart by BUILD (change it on every edit of this file). An open tab or the
 // home-screen icon can keep an old copy for days: when a newer one is online, reload, unless a panel is open.
-const BUILD = '2026-12-24b';
+const BUILD = '2026-12-28a';
 let lastBuildCheck = 0;
 async function checkBuild() {
   if (Date.now() - lastBuildCheck < 60000) return; lastBuildCheck = Date.now();
