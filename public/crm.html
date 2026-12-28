@@ -75,8 +75,8 @@ select.field{appearance:none;-webkit-appearance:none;padding-right:2.75rem;curso
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23707070' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 
 /* header (site SiteHeader) */
-.navWrap{position:sticky;top:0;z-index:50;padding:12px 24px 0;background:linear-gradient(var(--bg) 12px,transparent 12px)}
-@media(max-width:600px){.navWrap{padding:10px 10px 0;background:linear-gradient(var(--bg) 10px,transparent 10px)}}
+.navWrap{position:sticky;top:0;z-index:50;padding:12px 24px 0}
+@media(max-width:600px){.navWrap{padding:10px 10px 0}}
 .nav{max-width:1152px;margin:0 auto;border-radius:17px}
 .navBar{display:flex;align-items:center;gap:16px;padding:7px 7px 7px 18px}
 .logo{display:inline-flex;align-items:center;gap:8px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
@@ -339,7 +339,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   .capNarrow{display:none}.capWide{display:inline}
   /* header copied from reachmedia.it on phones: 24px margins, 54px tall, 17px corners, frosted glass */
   .wrap{padding:0 24px}
-  .navWrap{padding:12px 24px 0;background:linear-gradient(var(--bg) 12px,transparent 12px)}
+  .navWrap{padding:12px 24px 0}
   /* the blur sits on a layer behind the bar: on the bar itself it would stop the tab bar from staying fixed */
   .nav{position:relative;isolation:isolate;border-radius:17px;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
   /* same tint and blur as the site's .glass: the tint must sit on the blurred layer, not under it */
@@ -1469,7 +1469,7 @@ let lastLoad = Date.now();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastLoad > 30000) { lastLoad = Date.now(); loadAll(); checkBuild(); } });
 // The page tells itself apart by BUILD (change it on every edit of this file). An open tab or the
 // home-screen icon can keep an old copy for days: when a newer one is online, reload, unless a panel is open.
-const BUILD = '2026-12-28d';
+const BUILD = '2026-12-28e';
 let lastBuildCheck = 0;
 async function checkBuild() {
   if (Date.now() - lastBuildCheck < 60000) return; lastBuildCheck = Date.now();
