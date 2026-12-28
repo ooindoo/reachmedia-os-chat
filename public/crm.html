@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="format-detection" content="telephone=no,email=no,address=no">
 <title>ReachMedia CRM</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-icon.png">
@@ -89,6 +90,7 @@ select.field{appearance:none;-webkit-appearance:none;padding-right:2.75rem;curso
 .navLinks .n.warm{background:rgb(194 65 12/.12);color:var(--warn)}
 @media(max-width:600px){.logo .word{display:none}.navBar{gap:6px;padding-left:12px}.navLinks a{padding:0 9px}.capWide{display:none}}
 @media(min-width:601px){.capNarrow{display:none}}
+
 
 .status{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:12px var(--m);color:var(--dim);margin:0 0 20px}
 .status .dot{width:7px;height:7px;border-radius:50%;background:var(--dim)}
@@ -269,6 +271,21 @@ li.moreLi{list-style:none}
 .kv .mails button{font:500 13px var(--f);background:transparent;border:1px dashed var(--line2);border-radius:999px;padding:3px 10px;color:var(--muted);cursor:pointer}
 .addrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,160px) auto;gap:8px}
 @media(max-width:560px){.addrow{grid-template-columns:minmax(0,1fr) auto}.addrow #cadd{grid-column:1/-1}}
+/* empty date: iPhone shows a blank box, Chrome shows gg/mm/aaaa; both get the same hint */
+.dw{position:relative;display:block;min-width:0}
+.dw span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--dim);pointer-events:none;font-size:15px}
+.dw:has(input:valid) span,.dw:has(input:focus) span{display:none}
+.dw:has(input:invalid) input:not(:focus){color:transparent}
+input[type=date].field{width:100%;min-width:0;-webkit-appearance:none;appearance:none;display:block;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+@media(max-width:600px){
+  #cliDlg .act{display:grid;grid-template-columns:1fr 1fr}
+  #cliDlg .act .btn{height:46px;justify-content:center}
+  .row{flex-wrap:wrap;row-gap:8px}
+  .row .rt{flex:1 1 calc(100% - 40px)}
+  .row>.mini{margin-left:40px}
+  .row .chk{align-self:flex-start;margin-top:1px}
+}
 /* sweep cards */
 .card{border:1px solid var(--line2);border-radius:18px;padding:22px;background:#fafaf8;min-height:170px;display:flex;flex-direction:column;gap:8px}
 .card .h3{font-size:1.5rem;letter-spacing:-.03em;overflow-wrap:anywhere}
@@ -316,6 +333,37 @@ li.moreLi{list-style:none}
 [data-a=edit][role=button],[data-a=editInv]{cursor:pointer;border-radius:8px}
 @media(hover:hover) and (pointer:fine){[data-a=edit][role=button]:hover .tt,[data-a=editInv]:hover .tt{text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}}
 @media(max-width:560px){.edGrid{grid-template-columns:1fr}}
+/* phone: header keeps the brand and "Lista lunga"; the three sections move to a tab bar at the bottom, where the thumb is */
+@media(max-width:600px){
+  .capNarrow{display:none}.capWide{display:inline}
+  .logo .word{display:inline}.logo .crm{display:none}
+  .navBar{gap:10px;padding:6px 6px 6px 14px;justify-content:space-between}
+  .nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgb(250 250 248/.96)}
+  .navLinks{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px;border-radius:18px;
+    background:rgb(250 250 248/.9);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--line);box-shadow:0 12px 32px -12px rgb(11 12 14/.3);font-size:15px}
+  .navLinks a{justify-content:center;height:50px;padding:0 6px;border-radius:13px;font-weight:500}
+  .navLinks a[aria-current=page]{background:var(--ink);color:#fff}
+  .navLinks a[aria-current=page] .n.warm{background:rgb(255 255 255/.18);color:#fff}
+  html:has(input:focus,textarea:focus) .navLinks{display:none}
+  main.wrap{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+  .toast{right:10px;left:10px;width:auto;bottom:calc(84px + env(safe-area-inset-bottom))}
+  dialog .toast{bottom:calc(16px + env(safe-area-inset-bottom))}
+  /* calmer page tops, so the content starts sooner */
+  .h1{font-size:2.15rem}.h1.mid{font-size:1.85rem}.h1.long{font-size:1.5rem}
+  .quick{margin-bottom:16px}.day{padding:12px 16px;margin-bottom:24px}
+  .lead{font-size:1rem;line-height:1.55}.toolbar{margin-bottom:20px}
+  /* bigger touch targets */
+  .seg button{height:36px;padding:0 14px}
+  .mini{height:40px}
+  .more{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .more .lnk{justify-content:center;text-align:center;text-decoration:none;border:1px solid var(--line2);border-radius:12px;background:#fff;min-height:46px;padding:0 8px;color:var(--ink)}
+  /* client cards: one compact row each, open count on the right */
+  .cc{min-height:0;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:2px;align-items:center}
+  .cc .ccH{grid-column:1/-1;margin-bottom:6px}
+  .cc strong{grid-column:2;grid-row:2/span 2;font-size:2.25rem;margin:0}
+  .cc b{grid-column:1;grid-row:2;overflow-wrap:anywhere}
+  .cc .sig{grid-column:1;grid-row:3;padding-top:4px}
+}
 </style>
 </head>
 <body>
@@ -449,11 +497,11 @@ li.moreLi{list-style:none}
     <div class="dHead"><span class="mono">scheda cliente</span><button type="button" class="x" id="cliClose" aria-label="Chiudi">×</button></div>
     <h2 class="h2" id="cliH" style="font-size:2rem;margin-top:6px">Cliente</h2>
     <div class="kv" id="cliKv"></div>
-    <div class="act" style="margin:0 0 18px"><button class="btn btn-ink btn-sm" type="button" id="cliEdit">Modifica cliente</button><button class="btn btn-ghost btn-sm" type="button" id="cliInv">+ Fattura per questo cliente</button></div>
+    <div class="act" style="margin:0 0 18px"><button class="btn btn-ink btn-sm" type="button" id="cliEdit">Modifica cliente</button><button class="btn btn-ghost btn-sm" type="button" id="cliInv">+ Fattura</button></div>
     <p class="note" id="cliNote" data-a="more" hidden></p>
     <div class="addrow">
       <input class="field" id="cadd" placeholder="Nuova cosa per questo cliente" autocomplete="off">
-      <input class="field" id="caddd" type="date" aria-label="Data">
+      <label class="dw"><span>Per quando?</span><input class="field" id="caddd" type="date" aria-label="Per quando" required></label>
       <button type="button" class="btn btn-ink" id="caddBtn">Aggiungi</button>
     </div>
     <p class="label" style="margin-top:26px">Aperte</p>
@@ -1386,7 +1434,7 @@ let lastLoad = Date.now();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastLoad > 30000) { lastLoad = Date.now(); loadAll(); checkBuild(); } });
 // The page tells itself apart by BUILD (change it on every edit of this file). An open tab or the
 // home-screen icon can keep an old copy for days: when a newer one is online, reload, unless a panel is open.
-const BUILD = '2026-12-28a';
+const BUILD = '2026-12-28b';
 let lastBuildCheck = 0;
 async function checkBuild() {
   if (Date.now() - lastBuildCheck < 60000) return; lastBuildCheck = Date.now();
