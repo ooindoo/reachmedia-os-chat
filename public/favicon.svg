@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" fill="#000000"/>
-  <text x="16" y="21" font-family="system-ui,-apple-system,Arial,sans-serif" font-weight="900" font-size="13" fill="#CCFF00" text-anchor="middle" dominant-baseline="auto">RM</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Brand mark: lime sheet with a folded corner (see app/components/site/BrandMark.tsx) -->
+  <path d="M28 6H66L94 34V72A22 22 0 0 1 72 94H28A22 22 0 0 1 6 72V28A22 22 0 0 1 28 6Z" fill="#E8FF47" stroke="#0B0C0E" stroke-opacity="0.3" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M66 6V26A8 8 0 0 0 74 34H94Z" fill="#B9CC2E"/>
 </svg>

@@ -337,13 +337,16 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 /* phone: compact sizes, header and tab bar on the same 16px margins as the content; sections live in a tab bar at the bottom */
 @media(max-width:600px){
   .capNarrow{display:none}.capWide{display:inline}
-  .navWrap{padding:8px 16px 0;background:linear-gradient(var(--bg) 8px,transparent 8px)}
-  .nav{border-radius:14px;backdrop-filter:none;-webkit-backdrop-filter:none;background:rgb(250 250 248/.96)}
-  .logo{font-size:.9375rem;gap:7px}.logo svg{width:15px;height:15px}
+  /* header copied from reachmedia.it on phones: 24px margins, 54px tall, 17px corners, frosted glass */
+  .wrap{padding:0 24px}
+  .navWrap{padding:12px 24px 0;background:linear-gradient(var(--bg) 12px,transparent 12px)}
+  /* the blur sits on a layer behind the bar: on the bar itself it would stop the tab bar from staying fixed */
+  .nav{position:relative;isolation:isolate;border-radius:17px;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .nav::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%)}
   .logo .word{display:inline}.logo .crm{display:none}
-  .navBar{gap:10px;padding:4px 4px 4px 12px;justify-content:space-between}
-  #capBtn{height:34px;padding:0 12px;font-size:.8125rem;border-radius:10px}
-  .navLinks{position:fixed;left:16px;right:16px;bottom:calc(8px + env(safe-area-inset-bottom));margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:4px;border-radius:15px;
+  .navBar{gap:10px;padding:7px 7px 7px 16px;justify-content:space-between}
+  #capBtn{height:38px;padding:0 16px;font-size:.875rem;border-radius:10px}
+  .navLinks{position:fixed;left:24px;right:24px;bottom:calc(8px + env(safe-area-inset-bottom));margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:4px;border-radius:15px;
     background:rgb(250 250 248/.92);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--line);box-shadow:0 10px 28px -12px rgb(11 12 14/.3);font-size:.875rem}
   .navLinks a{justify-content:center;height:40px;padding:0 6px;border-radius:11px;font-weight:500;gap:5px}
   .navLinks .n{font-size:10px;padding:0 5px}
@@ -351,7 +354,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   .navLinks a[aria-current=page] .n.warm{background:rgb(255 255 255/.18);color:#fff}
   html:has(input:focus,textarea:focus) .navLinks{display:none}
   main.wrap{padding-top:16px;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-  .toast{right:16px;left:16px;width:auto;padding:12px 14px;border-radius:14px;bottom:calc(64px + env(safe-area-inset-bottom))}
+  .toast{right:24px;left:24px;width:auto;padding:12px 14px;border-radius:14px;bottom:calc(64px + env(safe-area-inset-bottom))}
   dialog .toast{bottom:calc(12px + env(safe-area-inset-bottom))}
   .status{margin-bottom:12px;font-size:11px}
   /* type */
