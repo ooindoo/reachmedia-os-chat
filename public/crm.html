@@ -276,11 +276,12 @@ li.moreLi{list-style:none}
 .dw span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--dim);pointer-events:none;font-size:15px}
 .dw:has(input:valid) span,.dw:has(input:focus) span{display:none}
 .dw:has(input:invalid) input:not(:focus){color:transparent}
-input[type=date].field{width:100%;min-width:0;-webkit-appearance:none;appearance:none;display:block;text-align:left}
+input[type=date].field{width:100%;min-width:0;-webkit-appearance:none;appearance:none;display:block;text-align:left;height:50px;line-height:normal}
+@media(max-width:600px){input[type=date].field{height:44px}}
 input[type=date]::-webkit-date-and-time-value{text-align:left}
 @media(max-width:600px){
   #cliDlg .act{display:grid;grid-template-columns:1fr 1fr}
-  #cliDlg .act .btn{height:46px;justify-content:center}
+  #cliDlg .act .btn{height:42px;justify-content:center}
   .row{flex-wrap:wrap;row-gap:8px}
   .row .rt{flex:1 1 calc(100% - 40px)}
   .row>.mini{margin-left:40px}
@@ -333,36 +334,65 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 [data-a=edit][role=button],[data-a=editInv]{cursor:pointer;border-radius:8px}
 @media(hover:hover) and (pointer:fine){[data-a=edit][role=button]:hover .tt,[data-a=editInv]:hover .tt{text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}}
 @media(max-width:560px){.edGrid{grid-template-columns:1fr}}
-/* phone: header keeps the brand and "Lista lunga"; the three sections move to a tab bar at the bottom, where the thumb is */
+/* phone: compact sizes, header and tab bar on the same 16px margins as the content; sections live in a tab bar at the bottom */
 @media(max-width:600px){
   .capNarrow{display:none}.capWide{display:inline}
+  .navWrap{padding:8px 16px 0;background:linear-gradient(var(--bg) 8px,transparent 8px)}
+  .nav{border-radius:14px;backdrop-filter:none;-webkit-backdrop-filter:none;background:rgb(250 250 248/.96)}
+  .logo{font-size:.9375rem;gap:7px}.logo svg{width:15px;height:15px}
   .logo .word{display:inline}.logo .crm{display:none}
-  .navBar{gap:10px;padding:6px 6px 6px 14px;justify-content:space-between}
-  .nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgb(250 250 248/.96)}
-  .navLinks{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px;border-radius:18px;
-    background:rgb(250 250 248/.9);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--line);box-shadow:0 12px 32px -12px rgb(11 12 14/.3);font-size:15px}
-  .navLinks a{justify-content:center;height:50px;padding:0 6px;border-radius:13px;font-weight:500}
+  .navBar{gap:10px;padding:4px 4px 4px 12px;justify-content:space-between}
+  #capBtn{height:34px;padding:0 12px;font-size:.8125rem;border-radius:10px}
+  .navLinks{position:fixed;left:16px;right:16px;bottom:calc(8px + env(safe-area-inset-bottom));margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:4px;border-radius:15px;
+    background:rgb(250 250 248/.92);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--line);box-shadow:0 10px 28px -12px rgb(11 12 14/.3);font-size:.875rem}
+  .navLinks a{justify-content:center;height:40px;padding:0 6px;border-radius:11px;font-weight:500;gap:5px}
+  .navLinks .n{font-size:10px;padding:0 5px}
   .navLinks a[aria-current=page]{background:var(--ink);color:#fff}
   .navLinks a[aria-current=page] .n.warm{background:rgb(255 255 255/.18);color:#fff}
   html:has(input:focus,textarea:focus) .navLinks{display:none}
-  main.wrap{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
-  .toast{right:10px;left:10px;width:auto;bottom:calc(84px + env(safe-area-inset-bottom))}
-  dialog .toast{bottom:calc(16px + env(safe-area-inset-bottom))}
-  /* calmer page tops, so the content starts sooner */
-  .h1{font-size:2.15rem}.h1.mid{font-size:1.85rem}.h1.long{font-size:1.5rem}
-  .quick{margin-bottom:16px}.day{padding:12px 16px;margin-bottom:24px}
-  .lead{font-size:1rem;line-height:1.55}.toolbar{margin-bottom:20px}
-  /* bigger touch targets */
-  .seg button{height:36px;padding:0 14px}
-  .mini{height:40px}
-  .more{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-  .more .lnk{justify-content:center;text-align:center;text-decoration:none;border:1px solid var(--line2);border-radius:12px;background:#fff;min-height:46px;padding:0 8px;color:var(--ink)}
-  /* client cards: one compact row each, open count on the right */
-  .cc{min-height:0;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:2px;align-items:center}
-  .cc .ccH{grid-column:1/-1;margin-bottom:6px}
-  .cc strong{grid-column:2;grid-row:2/span 2;font-size:2.25rem;margin:0}
-  .cc b{grid-column:1;grid-row:2;overflow-wrap:anywhere}
-  .cc .sig{grid-column:1;grid-row:3;padding-top:4px}
+  main.wrap{padding-top:16px;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  .toast{right:16px;left:16px;width:auto;padding:12px 14px;border-radius:14px;bottom:calc(64px + env(safe-area-inset-bottom))}
+  dialog .toast{bottom:calc(12px + env(safe-area-inset-bottom))}
+  .status{margin-bottom:12px;font-size:11px}
+  /* type */
+  .h1{font-size:1.75rem;line-height:1.08}.h1.mid{font-size:1.5rem}.h1.long{font-size:1.3rem;line-height:1.18}
+  .h2{font-size:1.5rem}#cliH{font-size:1.4rem!important;line-height:1.15}
+  .lead{font-size:.9375rem;line-height:1.5;margin-top:10px}.why{font-size:.9375rem;margin-top:10px}
+  .label,.eyebrow{font-size:12px;margin-bottom:8px}
+  .big{font-size:2.6rem}
+  /* controls */
+  .btn{height:44px;padding:0 16px;font-size:.875rem;border-radius:11px}
+  .btn-lg{height:46px;font-size:.9375rem}
+  .btn-sm{height:36px;padding:0 12px;font-size:.8125rem}
+  .field{padding:.625rem .75rem;border-radius:11px}
+  .quick{padding:5px;border-radius:14px;margin-bottom:12px}.quick input{height:38px;padding:0 8px}.quick .ic{width:38px;height:38px}
+  .day{padding:10px 14px;margin-bottom:18px;border-radius:14px}.day b{font-size:.9375rem}.streak{font-size:11px;padding:3px 8px}
+  .seg button{height:32px;padding:0 12px}
+  .mini{height:36px;padding:0 10px;font-size:12.5px}
+  .actions{gap:8px;margin-top:20px}
+  .more{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .more .lnk{justify-content:center;text-align:center;text-decoration:none;border:1px solid var(--line2);border-radius:10px;background:#fff;min-height:40px;padding:0 8px;font-size:.8125rem;color:var(--ink)}
+  .toolbar{margin-bottom:14px}
+  /* cards and tiles */
+  .tile,.canvas{border-radius:14px}
+  .grid{gap:8px}
+  .cc{min-height:0;padding:10px 14px;border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:1px;align-items:center}
+  .cc .ccH{grid-column:1/-1;margin-bottom:2px}.cc .ccH .mono{font-size:11px}.cc .kind{font-size:10px;padding:1px 6px}
+  .cc strong{grid-column:2;grid-row:2/span 2;font-size:1.6rem;margin:0}
+  .cc b{grid-column:1;grid-row:2;font-size:.9375rem;overflow-wrap:anywhere}
+  .cc .sig{grid-column:1;grid-row:3;padding-top:0;font-size:11px}
+  .flow{padding:16px 14px 18px 44px;gap:10px}.flow::before{left:23px}
+  .node{padding:12px 14px;border-radius:12px}
+  .row{padding:10px 8px;gap:12px}
+  .case{padding:16px;border-radius:16px}.caseTop{gap:8px}.darkTitle{font-size:1.15rem}.bars{margin-top:14px;gap:8px}.br{font-size:13px}
+  .card{min-height:0;padding:14px 16px;border-radius:14px;gap:4px}.card .h3{font-size:1.15rem}
+  .li{flex-wrap:nowrap;gap:10px;padding:10px 6px}.li .key{display:none}.li .rt{flex:1 1 0}.amt{font-size:1rem}.wideOnly{display:none}
+  /* panels */
+  .dlg{padding:16px 16px 18px}
+  .x{width:38px;height:38px}
+  .kv{gap:6px;margin:12px 0}.kv div{padding:8px 10px;border-radius:10px}.kv span{font-size:11px}
+  .kv .mails i{font-size:13px;padding:2px 9px}
+  .note{padding:10px 12px}
 }
 </style>
 </head>
@@ -858,7 +888,7 @@ function renderSoldi() {
   const fixed = C.filter(c => c.imp > 0 && c.fatt !== 'A ore').sort((a, b) => hasInv(a) - hasInv(b));
   $('monthInv').innerHTML = !S.loaded.inv ? '<p class="empty">Carico le fatture…</p>' : capped('monthInv', fixed, 6, (c, i) => {
     const f = I.find(x => x.cl.includes(c.id) && x.mese === mese && x.anno === anno);
-    const st = f ? `<span class="st ${f.stato === 'Pagata' ? 'ok' : f.stato === 'In ritardo' ? 'bad' : ''}">${esc((f.stato || 'creata').toLowerCase())}</span>` : `<button class="btn btn-acc btn-sm" type="button" data-a="mkInv" data-c="${esc(c.id)}">+ Segna da emettere</button>`;
+    const st = f ? `<span class="st ${f.stato === 'Pagata' ? 'ok' : f.stato === 'In ritardo' ? 'bad' : ''}">${esc((f.stato || 'creata').toLowerCase())}</span>` : `<button class="btn btn-acc btn-sm" type="button" data-a="mkInv" data-c="${esc(c.id)}">+ Segna<span class="wideOnly"> da emettere</span></button>`;
     return `<div class="li"><span class="key">${String.fromCharCode(65 + (i % 26))}</span><div class="rt"${f && !String(f.id).startsWith('tmp') ? ` data-a="editInv" data-i="${esc(f.id)}" role="button" tabindex="0"` : ''}><span class="tt">${esc(c.name)}</span><span class="meta">${esc(c.fatt.toLowerCase())}${c.fattA ? ' · fattura a ' + esc(c.fattA) : ''}</span></div><span class="amt">${eur(c.imp)}</span>${st}</div>`;
   }) || '<p class="empty">Nessun cliente a importo fisso.</p>';
   const open = I.filter(i => ['Emessa', 'In ritardo', 'Da emettere'].includes(i.stato)).sort((a, b) => (a.em || 0) - (b.em || 0));
@@ -1434,7 +1464,7 @@ let lastLoad = Date.now();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastLoad > 30000) { lastLoad = Date.now(); loadAll(); checkBuild(); } });
 // The page tells itself apart by BUILD (change it on every edit of this file). An open tab or the
 // home-screen icon can keep an old copy for days: when a newer one is online, reload, unless a panel is open.
-const BUILD = '2026-12-28b';
+const BUILD = '2026-12-28c';
 let lastBuildCheck = 0;
 async function checkBuild() {
   if (Date.now() - lastBuildCheck < 60000) return; lastBuildCheck = Date.now();
