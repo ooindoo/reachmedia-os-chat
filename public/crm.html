@@ -341,8 +341,10 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   .wrap{padding:0 24px}
   .navWrap{padding:12px 24px 0;background:linear-gradient(var(--bg) 12px,transparent 12px)}
   /* the blur sits on a layer behind the bar: on the bar itself it would stop the tab bar from staying fixed */
-  .nav{position:relative;isolation:isolate;border-radius:17px;backdrop-filter:none;-webkit-backdrop-filter:none}
-  .nav::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%)}
+  .nav{position:relative;isolation:isolate;border-radius:17px;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+  /* same tint and blur as the site's .glass: the tint must sit on the blurred layer, not under it */
+  .nav::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:rgb(250 250 248/.72);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%)}
+  @media(prefers-reduced-transparency:reduce){.nav::before{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}}
   .logo .word{display:inline}.logo .crm{display:none}
   .navBar{gap:10px;padding:7px 7px 7px 16px;justify-content:space-between}
   #capBtn{height:38px;padding:0 16px;font-size:.875rem;border-radius:10px}
@@ -1467,7 +1469,7 @@ let lastLoad = Date.now();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastLoad > 30000) { lastLoad = Date.now(); loadAll(); checkBuild(); } });
 // The page tells itself apart by BUILD (change it on every edit of this file). An open tab or the
 // home-screen icon can keep an old copy for days: when a newer one is online, reload, unless a panel is open.
-const BUILD = '2026-12-28c';
+const BUILD = '2026-12-28d';
 let lastBuildCheck = 0;
 async function checkBuild() {
   if (Date.now() - lastBuildCheck < 60000) return; lastBuildCheck = Date.now();
