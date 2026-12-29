@@ -89,6 +89,7 @@ select.field{appearance:none;-webkit-appearance:none;padding-right:2.75rem;curso
 .navLinks .n{font:500 11px var(--m);background:var(--acc);color:var(--ink);border-radius:999px;padding:1px 6px}
 .navLinks .n.warm{background:rgb(194 65 12/.12);color:var(--warn)}
 .navLinks .ti{display:none}.navAdd{display:none}
+.ico{width:1.05em;height:1.05em;flex:none;vertical-align:-.15em;margin-right:.4em}
 @media(max-width:600px){.logo .word{display:none}.navBar{gap:6px;padding-left:12px}.navLinks a{padding:0 9px}.capWide{display:none}}
 @media(min-width:601px){.capNarrow{display:none}}
 
@@ -349,13 +350,13 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   .logo .word{display:inline}.logo .crm{display:none}
   .navBar{gap:10px;padding:7px 7px 7px 16px;justify-content:space-between}
   #capBtn{height:38px;padding:0 16px;font-size:.875rem;border-radius:10px}
-  /* tab bar shaped like Instagram's: a floating glass pill of icons, the open section in a lime pill, the + in the middle opens Lista lunga */
+  /* tab bar shaped like Instagram's, with the header's 17px corners: a floating glass bar of icons, the open section in a lime pill, the + in the middle opens Lista lunga */
   #capBtn{display:none}
-  .navLinks{position:fixed;left:24px;right:24px;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;border-radius:999px;
+  .navLinks{position:fixed;left:24px;right:24px;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;border-radius:17px;
     background:rgb(250 250 248/.72);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid rgb(255 255 255/.75);
     box-shadow:0 1px 2px rgb(11 12 14/.05),0 16px 32px -14px rgb(11 12 14/.28),inset 0 1px 0 rgb(255 255 255/.6)}
   @media(prefers-reduced-transparency:reduce){.navLinks{background:#fff}}
-  .navLinks a,.navAdd{position:relative;display:flex;align-items:center;justify-content:center;height:48px;padding:0;border-radius:999px;color:var(--ink2);transition:transform 160ms var(--ease),background-color 150ms}
+  .navLinks a,.navAdd{position:relative;display:flex;align-items:center;justify-content:center;height:48px;padding:0;border-radius:11px;color:var(--ink2);transition:transform 160ms var(--ease),background-color 150ms}
   .navLinks a:active,.navAdd:active{transform:scale(.94)}
   .navLinks .ti{display:block;width:25px;height:25px}
   .navLinks .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -417,6 +418,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   <symbol id="i-now" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3z"/></symbol>
   <symbol id="i-cli" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.6-3.4 3.3-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6M18 14.8c1.9.8 3.1 2.6 3.5 5.2"/></g></symbol>
   <symbol id="i-eur" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.6a4.2 4.2 0 1 0 0 6.8M7 10.8h6M7 13.2h6"/></g></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
   <symbol id="mic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
 </defs></svg>
@@ -650,6 +652,8 @@ function tasks() {
 }
 const waiting = t => /^rispondere a/i.test(t.title);
 const urgent = t => /urgente/i.test(t.prio);
+// Notion option names start with an emoji ("🔴 Urgente"): the CRM shows the words only
+const noEmoji = x => String(x).replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '').trim() || String(x);
 function bucket(t) {
   if (!t.due) return 'none';
   const d = startOf(t.due), td = today();
@@ -767,7 +771,7 @@ function renderFocus(list) {
         : draft ? `<button class="btn btn-ink btn-lg" type="button" data-a="copy">Copia la risposta</button>`
         : gm && wt ? `<a class="btn btn-ink btn-lg" href="${esc(gm)}" target="_blank" rel="noopener" data-a="reply">Rispondi ora <span class="arrow">→</span></a>`
         : `<button class="btn btn-ink btn-lg" type="button" data-a="start">Inizia · 25 min <span class="arrow">→</span></button>`}
-      <button class="btn btn-acc btn-lg" type="button" data-a="done">✓ Fatta</button>
+      <button class="btn btn-acc btn-lg" type="button" data-a="done"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Fatta</button>
       <button class="btn btn-ghost btn-lg" type="button" data-a="skip">Non ora</button>
     </div>
     <div class="more">
@@ -1079,7 +1083,7 @@ function reply(t, a) {
   if (!mo) { if ($('cliDlg').open) $('cliDlg').close(); openFocus(t.id); toast(`Non ho l'email di ${cliNames(t) || 'questo cliente'}. Aggiungila in Clienti → Modifica cliente e la prossima volta ti apro la mail.`, null, null, 'manca email'); return; }
   if (a.tagName !== 'A') window.open(mo.url, '_blank', 'noopener');
   if (draftOf(t)) copyDraft(t, true);
-  else toast(mo.exact ? 'Mail aperta in Gmail. Quando hai risposto, torna qui e premi ✓ Fatta.' : `Ti ho aperto le mail di ${cliNames(t) || 'questo cliente'} in Gmail. Quando hai risposto, torna qui e premi ✓ Fatta.`, null, null, 'gmail');
+  else toast(mo.exact ? 'Mail aperta in Gmail. Quando hai risposto, torna qui e premi Fatta.' : `Ti ho aperto le mail di ${cliNames(t) || 'questo cliente'} in Gmail. Quando hai risposto, torna qui e premi Fatta.`, null, null, 'gmail');
   render();
 }
 
@@ -1102,8 +1106,8 @@ function renderFocusMode() {
   $('fSteps').innerHTML = steps ? steps.map((s, i) => `<li><label class="${s.d ? 'done' : ''}"><input type="checkbox" data-step="${i}" data-fid="${esc(pid(t.id))}" ${s.d ? 'checked' : ''}><span>${esc(s.t)}</span></label></li>`).join('') : '';
   const over = F.end <= Date.now();
   $('fAct').innerHTML = over
-    ? `<button class="btn btn-acc btn-lg" type="button" data-a="fDone">✓ Fatta</button><button class="btn btn-dark btn-lg" type="button" data-a="fMore">Altri 10 minuti</button><button class="btn btn-dark btn-lg" type="button" data-a="fExit">Pausa</button>`
-    : `<button class="btn btn-acc btn-lg" type="button" data-a="fDone">✓ Fatta</button>${fd ? '<button class="btn btn-dark btn-lg" type="button" data-a="fCopy">Copia la risposta</button>' : ''}${fm ? `<a class="btn btn-dark btn-lg" href="${esc(fm.url)}" target="_blank" rel="noopener">${fm.exact ? 'Apri la mail' : 'Mail del cliente'} ↗</a>` : ''}${sample && !steps && !fd ? '<button class="btn btn-dark btn-lg" type="button" data-a="fSplit">Mi sono bloccato</button>' : ''}<button class="btn btn-dark btn-lg" type="button" data-a="fExit">Esci</button>`;
+    ? `<button class="btn btn-acc btn-lg" type="button" data-a="fDone"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Fatta</button><button class="btn btn-dark btn-lg" type="button" data-a="fMore">Altri 10 minuti</button><button class="btn btn-dark btn-lg" type="button" data-a="fExit">Pausa</button>`
+    : `<button class="btn btn-acc btn-lg" type="button" data-a="fDone"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Fatta</button>${fd ? '<button class="btn btn-dark btn-lg" type="button" data-a="fCopy">Copia la risposta</button>' : ''}${fm ? `<a class="btn btn-dark btn-lg" href="${esc(fm.url)}" target="_blank" rel="noopener">${fm.exact ? 'Apri la mail' : 'Mail del cliente'} ↗</a>` : ''}${sample && !steps && !fd ? '<button class="btn btn-dark btn-lg" type="button" data-a="fSplit">Mi sono bloccato</button>' : ''}<button class="btn btn-dark btn-lg" type="button" data-a="fExit">Esci</button>`;
 }
 function tick() {
   const left = Math.max(0, F.end - Date.now());
@@ -1294,7 +1298,7 @@ function ctlHTML(f, val, i) {
   switch (f.type) {
     case 'select': case 'status': {
       const o = (f.opts || []).slice(); if (val && !o.includes(val)) o.unshift(val);
-      return `<select class="field" id="${id}">${f.type === 'select' ? '<option value="">–</option>' : ''}${o.map(x => `<option value="${esc(x)}" ${x === val ? 'selected' : ''}>${esc(LBL[x] || x)}</option>`).join('')}</select>`;
+      return `<select class="field" id="${id}">${f.type === 'select' ? '<option value="">–</option>' : ''}${o.map(x => `<option value="${esc(x)}" ${x === val ? 'selected' : ''}>${esc(LBL[x] || noEmoji(x))}</option>`).join('')}</select>`;
     }
     case 'number': return `<input class="field" id="${id}" type="number" step="0.01" inputmode="decimal" value="${val == null ? '' : esc(val)}">`;
     case 'date': return `<input class="field" id="${id}" type="date" value="${esc(val || '')}">`;
@@ -1485,7 +1489,7 @@ let lastLoad = Date.now();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastLoad > 30000) { lastLoad = Date.now(); loadAll(); checkBuild(); } });
 // The page tells itself apart by BUILD (change it on every edit of this file). An open tab or the
 // home-screen icon can keep an old copy for days: when a newer one is online, reload, unless a panel is open.
-const BUILD = '2026-12-29a';
+const BUILD = '2026-12-29c';
 let lastBuildCheck = 0;
 async function checkBuild() {
   if (Date.now() - lastBuildCheck < 60000) return; lastBuildCheck = Date.now();
