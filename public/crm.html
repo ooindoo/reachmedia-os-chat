@@ -88,6 +88,7 @@ select.field{appearance:none;-webkit-appearance:none;padding-right:2.75rem;curso
 @media(hover:hover){.navLinks a:hover{color:var(--ink);background:rgb(11 12 14/.05)}}
 .navLinks .n{font:500 11px var(--m);background:var(--acc);color:var(--ink);border-radius:999px;padding:1px 6px}
 .navLinks .n.warm{background:rgb(194 65 12/.12);color:var(--warn)}
+.navLinks .ti{display:none}.navAdd{display:none}
 @media(max-width:600px){.logo .word{display:none}.navBar{gap:6px;padding-left:12px}.navLinks a{padding:0 9px}.capWide{display:none}}
 @media(min-width:601px){.capNarrow{display:none}}
 
@@ -348,15 +349,24 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
   .logo .word{display:inline}.logo .crm{display:none}
   .navBar{gap:10px;padding:7px 7px 7px 16px;justify-content:space-between}
   #capBtn{height:38px;padding:0 16px;font-size:.875rem;border-radius:10px}
-  .navLinks{position:fixed;left:24px;right:24px;bottom:calc(8px + env(safe-area-inset-bottom));margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:4px;border-radius:15px;
-    background:rgb(250 250 248/.92);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid var(--line);box-shadow:0 10px 28px -12px rgb(11 12 14/.3);font-size:.875rem}
-  .navLinks a{justify-content:center;height:40px;padding:0 6px;border-radius:11px;font-weight:500;gap:5px}
-  .navLinks .n{font-size:10px;padding:0 5px}
-  .navLinks a[aria-current=page]{background:var(--ink);color:#fff}
-  .navLinks a[aria-current=page] .n.warm{background:rgb(255 255 255/.18);color:#fff}
+  /* tab bar shaped like Instagram's: a floating glass pill of icons, the open section in a lime pill, the + in the middle opens Lista lunga */
+  #capBtn{display:none}
+  .navLinks{position:fixed;left:24px;right:24px;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;border-radius:999px;
+    background:rgb(250 250 248/.72);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);border:1px solid rgb(255 255 255/.75);
+    box-shadow:0 1px 2px rgb(11 12 14/.05),0 16px 32px -14px rgb(11 12 14/.28),inset 0 1px 0 rgb(255 255 255/.6)}
+  @media(prefers-reduced-transparency:reduce){.navLinks{background:#fff}}
+  .navLinks a,.navAdd{position:relative;display:flex;align-items:center;justify-content:center;height:48px;padding:0;border-radius:999px;color:var(--ink2);transition:transform 160ms var(--ease),background-color 150ms}
+  .navLinks a:active,.navAdd:active{transform:scale(.94)}
+  .navLinks .ti{display:block;width:25px;height:25px}
+  .navLinks .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .navLinks a[aria-current=page]{background:var(--acc);color:var(--ink);box-shadow:inset 0 0 0 1px rgb(11 12 14/.06)}
+  .navAdd{border:0;background:var(--ink);color:#fff;width:48px;justify-self:center;cursor:pointer}
+  .navAdd .ti{width:22px;height:22px}
+  .navLinks .n{position:absolute;top:5px;left:calc(50% + 5px);min-width:19px;height:19px;padding:0 5px;display:grid;place-items:center;font:600 10px/1 var(--m);background:var(--ink);color:#fff;border:2px solid #fafaf8;border-radius:999px}
+  .navLinks .n.warm{background:var(--warn);color:#fff}
   html:has(input:focus,textarea:focus) .navLinks{display:none}
-  main.wrap{padding-top:16px;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-  .toast{right:24px;left:24px;width:auto;padding:12px 14px;border-radius:14px;bottom:calc(64px + env(safe-area-inset-bottom))}
+  main.wrap{padding-top:16px;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .toast{right:24px;left:24px;width:auto;padding:12px 14px;border-radius:14px;bottom:calc(80px + env(safe-area-inset-bottom))}
   dialog .toast{bottom:calc(12px + env(safe-area-inset-bottom))}
   .status{margin-bottom:12px;font-size:11px}
   /* type */
@@ -404,6 +414,10 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="mark" viewBox="0 0 100 100"><path d="M28 6H66L94 34V72A22 22 0 0 1 72 94H28A22 22 0 0 1 6 72V28A22 22 0 0 1 28 6Z" fill="#E8FF47" stroke="rgb(11 12 14 / 0.3)" stroke-width="4" stroke-linejoin="round"/><path d="M66 6V26A8 8 0 0 0 74 34H94Z" fill="#B9CC2E"/></symbol>
+  <symbol id="i-now" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3z"/></symbol>
+  <symbol id="i-cli" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.6-3.4 3.3-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><path d="M15.5 5.2a3.5 3.5 0 0 1 0 6.6M18 14.8c1.9.8 3.1 2.6 3.5 5.2"/></g></symbol>
+  <symbol id="i-eur" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.6a4.2 4.2 0 1 0 0 6.8M7 10.8h6M7 13.2h6"/></g></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
   <symbol id="mic" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
 </defs></svg>
 
@@ -412,9 +426,10 @@ input[type=date]::-webkit-date-and-time-value{text-align:left}
     <div class="navBar">
       <a class="logo" href="#adesso"><svg width="18" height="18"><use href="#mark"/></svg><span class="word">reachmedia<span class="tld">.it</span></span><span class="crm">crm</span></a>
       <div class="navLinks" id="nav">
-        <a href="#adesso">Adesso</a>
-        <a href="#clienti">Clienti <span class="n" id="nCli" hidden></span></a>
-        <a href="#soldi">Soldi <span class="n warm" id="nSoldi" hidden></span></a>
+        <a href="#adesso"><svg class="ti" aria-hidden="true"><use href="#i-now"/></svg><span class="lbl">Adesso</span></a>
+        <a href="#clienti"><svg class="ti" aria-hidden="true"><use href="#i-cli"/></svg><span class="lbl">Clienti</span> <span class="n" id="nCli" hidden></span></a>
+        <button class="navAdd" id="navAdd" type="button" aria-label="Lista lunga: aggiungi cose da fare"><svg class="ti" aria-hidden="true"><use href="#i-plus"/></svg></button>
+        <a href="#soldi"><svg class="ti" aria-hidden="true"><use href="#i-eur"/></svg><span class="lbl">Soldi</span> <span class="n warm" id="nSoldi" hidden></span></a>
       </div>
       <button class="btn btn-ink btn-sm" id="capBtn" type="button"><span class="capWide">Lista lunga</span><span class="capNarrow" aria-label="Lista lunga">+</span></button>
     </div>
@@ -1441,6 +1456,7 @@ document.addEventListener('change', e => {
 $('allBtn').onclick = () => { S.showAll = !S.showAll; render(); };
 $('quick').addEventListener('submit', quickSave);
 $('capBtn').onclick = openCap;
+$('navAdd').onclick = openCap;
 $('capClose').onclick = () => $('capDlg').close();
 $('swClose').onclick = () => $('sweepDlg').close();
 $('sweepBtn').onclick = openSweep;
@@ -1469,7 +1485,7 @@ let lastLoad = Date.now();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastLoad > 30000) { lastLoad = Date.now(); loadAll(); checkBuild(); } });
 // The page tells itself apart by BUILD (change it on every edit of this file). An open tab or the
 // home-screen icon can keep an old copy for days: when a newer one is online, reload, unless a panel is open.
-const BUILD = '2026-12-28e';
+const BUILD = '2026-12-29a';
 let lastBuildCheck = 0;
 async function checkBuild() {
   if (Date.now() - lastBuildCheck < 60000) return; lastBuildCheck = Date.now();
